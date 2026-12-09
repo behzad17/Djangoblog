@@ -24,12 +24,7 @@
             {{ form.content|as_crispy_field }}
             {{ form.external_url|as_crispy_field }}
 
-            <!-- Event date fields (initially hidden) -->
-            <div id="event-fields-container" style="display: none">
-              {{ form.event_start_date|as_crispy_field }}
-              {{ form.event_end_date|as_crispy_field }}
-              {{ form.event_location|as_crispy_field }}
-            </div>
+            {% include "blog/includes/event_fields.html" %}
 
             <div class="text-center mt-4">
               <button type="submit" class="btn btn-primary btn-lg">
@@ -94,97 +89,8 @@
   });
 </script>
 
-<!-- Event date fields toggle (vanilla JavaScript for reliability) -->
+{% include "blog/includes/event_fields_script.html" %}
 <script>
-  // Function to show/hide event date fields based on category selection
-  function toggleEventFields() {
-    const categorySelect = document.getElementById("id_category");
-    const eventFieldsContainer = document.getElementById(
-      "event-fields-container"
-    );
-    const startDateField = document.getElementById("id_event_start_date");
-    const endDateField = document.getElementById("id_event_end_date");
-    const locationField = document.getElementById("id_event_location");
-
-    if (!categorySelect || !eventFieldsContainer) {
-      return;
-    }
-
-    const selectedOption = categorySelect.options[categorySelect.selectedIndex];
-    if (selectedOption && selectedOption.value) {
-      const categoryText = selectedOption.text.trim();
-      const categoryValue = selectedOption.value;
-
-      // Check if Events category is selected (check both English and Persian names)
-      // Also check if the category slug matches 'events-announcements'
-      // Get category slug by checking the option's value (category ID) or text
-      const isEventsCategory = categoryText === "Events" || 
-                               categoryText === "رویدادها" || 
-                               categoryText.includes("رویداد") ||
-                               categoryText.toLowerCase().includes("event");
-      
-      if (isEventsCategory) {
-        // Show event fields with smooth transition
-        eventFieldsContainer.style.display = "block";
-        eventFieldsContainer.style.opacity = "0";
-        setTimeout(function () {
-          eventFieldsContainer.style.transition = "opacity 0.3s ease";
-          eventFieldsContainer.style.opacity = "1";
-        }, 10);
-
-        if (startDateField) startDateField.setAttribute("required", "required");
-        if (endDateField) endDateField.setAttribute("required", "required");
-        if (locationField) locationField.setAttribute("required", "required");
-      } else {
-        // Hide event fields
-        eventFieldsContainer.style.transition = "opacity 0.3s ease";
-        eventFieldsContainer.style.opacity = "0";
-        setTimeout(function () {
-          eventFieldsContainer.style.display = "none";
-        }, 300);
-
-        if (startDateField) {
-          startDateField.removeAttribute("required");
-          startDateField.value = "";
-        }
-        if (endDateField) {
-          endDateField.removeAttribute("required");
-          endDateField.value = "";
-        }
-        if (locationField) {
-          locationField.removeAttribute("required");
-          locationField.value = "";
-        }
-      }
-    } else {
-      // No category selected
-      eventFieldsContainer.style.display = "none";
-      if (startDateField) startDateField.removeAttribute("required");
-      if (endDateField) endDateField.removeAttribute("required");
-      if (locationField) locationField.removeAttribute("required");
-    }
-  }
-
-  // Initialize when DOM is ready
-  function initEventFields() {
-    // Check on page load
-    toggleEventFields();
-
-    // Check on category change
-    const categorySelect = document.getElementById("id_category");
-    if (categorySelect) {
-      categorySelect.addEventListener("change", toggleEventFields);
-    }
-  }
-
-  // Wait for DOM to be fully loaded
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initEventFields);
-  } else {
-    // DOM already loaded
-    initEventFields();
-  }
-
   // Show/hide extra image fields (Photo Gallery only)
   function toggleExtraImagesFields() {
     const categorySelect = document.getElementById("id_category");

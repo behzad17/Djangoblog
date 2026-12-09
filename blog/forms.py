@@ -4,6 +4,14 @@ from django.core.exceptions import ValidationError
 from .utils import sanitize_html
 
 
+class PostCategorySelect(forms.Select):
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(name, value, label, selected, index, subindex, attrs)
+        if value and value.instance.slug == 'events-announcements':
+            option['attrs']['data-event-category'] = 'true'
+        return option
+
+
 class PostForm(forms.ModelForm):
     """
     A form for creating and editing blog posts.
@@ -17,7 +25,7 @@ class PostForm(forms.ModelForm):
         queryset=Category.objects.all().order_by('name'),
         required=True,
         empty_label="-- انتخاب دسته‌بندی --",
-        widget=forms.Select(attrs={'class': 'form-control'}),
+        widget=PostCategorySelect(attrs={'class': 'form-control'}),
         label='دسته‌بندی',
         help_text='لطفاً دسته‌بندی پست خود را انتخاب کنید (الزامی)'
     )
@@ -53,14 +61,18 @@ class PostForm(forms.ModelForm):
         label='تاریخ پایان رویداد',
         help_text='برای دسته‌بندی رویدادها الزامی است'
     )
+    event_city = forms.CharField(
+        required=False,
+        max_length=100,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'مثلاً Göteborg یا آنلاین'}),
+        label='شهر محل برگزاری',
+    )
     event_location = forms.CharField(
         required=False,
-        widget=forms.TextInput(attrs={
-            'class': 'form-control',
-            'placeholder': 'مثال: استکهلم، گوتنبرگ، آنلاین'
-        }),
-        label='محل برگزاری رویداد',
-        help_text='برای دسته‌بندی رویدادها توصیه و در صورت امکان الزامی است (شهر، محل یا آنلاین)'
+        max_length=200,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'مثلاً Götaplatsen 4'}),
+        label='آدرس محل برگزاری',
+        help_text='برای رویداد آنلاین می‌توانید آدرس را خالی بگذارید.',
     )
 
     def __init__(self, *args, **kwargs):
@@ -88,6 +100,7 @@ class PostForm(forms.ModelForm):
             'external_url',
             'event_start_date',
             'event_end_date',
+            'event_city',
             'event_location',
         )
         widgets = {
@@ -118,6 +131,7 @@ class PostForm(forms.ModelForm):
         category = cleaned_data.get('category')
         event_start_date = cleaned_data.get('event_start_date')
         event_end_date = cleaned_data.get('event_end_date')
+        event_city = cleaned_data.get('event_city')
         event_location = cleaned_data.get('event_location')
         
         # Validate dates (and location) are required for Events category
@@ -130,10 +144,13 @@ class PostForm(forms.ModelForm):
                 raise ValidationError({
                     'event_end_date': 'End date is required for Events category.'
                 })
-            if not event_location:
-                raise ValidationError({
-                    'event_location': 'Location is required for Events category (city, venue, or online).'
-                })
+            legacy_location = (
+                self.instance.pk
+                and not self.instance.event_city
+                and self.instance.event_location
+            )
+            if 'event_city' in cleaned_data and not event_city and not (legacy_location and event_location):
+                self.add_error('event_city', 'نام شهر را وارد کنید. برای رویداد مجازی «آنلاین» بنویسید.')
             # Validate end date is after or equal to start date
             if event_start_date and event_end_date:
                 if event_end_date < event_start_date:
@@ -141,6 +158,10 @@ class PostForm(forms.ModelForm):
                         'event_end_date': 'End date must be on or after start date.'
                     })
         
+        elif category and not self.instance.pk:
+            for field in ('event_start_date', 'event_end_date', 'event_city', 'event_location'):
+                cleaned_data[field] = None if field.endswith('_date') else ''
+
         # Sanitize HTML content to prevent XSS
         if 'content' in cleaned_data and cleaned_data.get('content'):
             cleaned_data['content'] = sanitize_html(cleaned_data['content'])

@@ -13,6 +13,9 @@ def filter_events(posts, params):
     today = timezone.localdate()
     period = params.get('when', '')
     city = params.get('city', '')[:120].strip()
+    address = params.get('address', '')[:200].strip()
+    if not normalize_search_text(address):
+        address = ''
     query = params.get('q', '')[:200].strip()
     if not normalize_search_text(query):
         query = ''
@@ -53,4 +56,10 @@ def filter_events(posts, params):
                 condition |= Q(event_city__iexact=alias) | Q(event_location__istartswith=alias)
         posts = posts.filter(condition)
 
-    return posts, {'q': query, 'city': city, 'when': period}
+    if address:
+        posts, (address_match,) = search_matches(
+            posts, ('event_location',), address, alias_prefix='event_address_search'
+        )
+        posts = posts.filter(address_match)
+
+    return posts, {'q': query, 'city': city, 'address': address, 'when': period}

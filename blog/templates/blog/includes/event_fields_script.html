@@ -1,0 +1,16 @@
+<script>
+  (() => {
+    const category = document.getElementById("id_category");
+    const fields = document.getElementById("event-fields-container");
+    const dates = fields.querySelectorAll('input[type="date"]');
+
+    function toggleEventFields() {
+      const isEvent = category.selectedOptions[0]?.hasAttribute("data-event-category") ?? false;
+      fields.hidden = !isEvent;
+      dates.forEach((date) => { date.required = isEvent; });
+    }
+
+    category.addEventListener("change", toggleEventFields);
+    toggleEventFields();
+  })();
+</script>
