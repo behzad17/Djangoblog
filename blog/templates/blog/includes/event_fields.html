@@ -1,0 +1,7 @@
+{% load crispy_forms_tags %}
+<div id="event-fields-container">
+  {{ form.event_start_date|as_crispy_field }}
+  {{ form.event_end_date|as_crispy_field }}
+  {{ form.event_city|as_crispy_field }}
+  {{ form.event_location|as_crispy_field }}
+</div>

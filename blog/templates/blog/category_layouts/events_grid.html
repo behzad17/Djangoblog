@@ -1,5 +1,5 @@
 <!-- Events Grid Layout - One Event Per Row, Centered -->
-{% load static %}
+{% load static event_display %}
 <div class="container">
   <div class="row justify-content-center">
     <div class="col-lg-8 col-md-12">
@@ -80,11 +80,13 @@
                   </time>
                   {% endif %}
                 </div>
-                {% if post.event_location %}
-                <div class="event-location-badge">
-                  <i class="fas fa-map-marker-alt" aria-hidden="true"></i>{{ post.event_location }}
-                </div>
-                {% endif %}
+                {% with city=post|event_card_city %}
+                  {% if city %}
+                  <div class="event-location-badge">
+                    <i class="fas fa-map-marker-alt" aria-hidden="true"></i><bdi>{{ city }}</bdi>
+                  </div>
+                  {% endif %}
+                {% endwith %}
               </div>
             </div>
             {% endif %}

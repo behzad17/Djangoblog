@@ -333,6 +333,15 @@
           </div>
           {% endif %}
 
+          {% if post.category.slug == 'events-announcements' %}
+            {% if post.event_city %}
+              <p><strong>شهر محل برگزاری:</strong> <bdi>{{ post.event_city }}</bdi></p>
+            {% endif %}
+            {% if post.event_location %}
+              <p><strong>{% if post.event_city %}آدرس محل برگزاری{% else %}محل برگزاری{% endif %}:</strong> <bdi>{{ post.event_location }}</bdi></p>
+            {% endif %}
+          {% endif %}
+
           <!-- Table of Contents (TOC) -->
           {% if show_toc and toc_items %}
           <div class="toc-card mb-4">
