@@ -9,6 +9,8 @@ from django.utils.text import slugify
 from django.urls import reverse
 from cloudinary.models import CloudinaryField
 
+from codestar.search_text import normalize_search_text
+
 
 class Moderator(models.Model):
     """
@@ -104,6 +106,15 @@ class Moderator(models.Model):
         # Fallback to user's full name or username
         return self.user.get_full_name() or self.user.username
     
+    @property
+    def accepts_questions(self):
+        name = self.complete_name.strip() or self.user.get_full_name().strip()
+        normalized_name = normalize_search_text(name)
+        return bool(
+            self.is_active and self.slug and normalized_name
+            and normalized_name != normalize_search_text('نام متخصص')
+        )
+
     def question_count(self):
         """Returns the number of questions for this moderator."""
         return self.questions.count()

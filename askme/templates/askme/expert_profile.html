@@ -80,7 +80,9 @@
           </div>
 
           <!-- Ask Question Button -->
-          {% if user.is_authenticated %}
+          {% if not moderator.accepts_questions %}
+          <p class="mt-4 mb-0 text-muted">فعلاً سؤال نمی‌پذیرد</p>
+          {% elif user.is_authenticated %}
           <div class="mt-4">
             <a
               href="{% url 'ask_question' moderator.id %}?from=profile"

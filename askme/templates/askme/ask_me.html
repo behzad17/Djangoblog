@@ -17,12 +17,8 @@
         </h1>
         <p class="hero-subtitle">
           پاسخ‌هایی که از سوی متخصصان حاضر در  این صفحه ارائه می‌شوند، با دقت، مسئولیت‌پذیری بالا و بر پایه دانش و تجربه حرفه‌ای تنظیم شده‌اند و تلاش می‌شود برای شما ارزش تخصصی و کاربردی داشته باشند. با این حال، این پاسخ‌ها جنبه رسمی، حقوقی یا اداری الزام‌آور ندارند و نباید به‌عنوان جایگزین مشاوره رسمی نهادها یا مراجع قانونی تلقی شوند. هدف این بخش، کمک به درک بهتر موضوعات، روشن‌تر شدن مسیر تصمیم‌گیری و به‌اشتراک‌گذاری تجربه و دانش تخصصی است.
-          با کلیک بر روی پروفایل هر متخصص سوال خود را مطرح و منتظر پاسخ در بخش "مشاهده سوالات من" باشید.
+          برای پرسیدن سؤال، متخصصی را انتخاب کنید که سؤال می‌پذیرد. پاسخ در بخش «سؤال‌های من» نمایش داده می‌شود.
         </p>
-        <div class="alert alert-warning mt-3 mb-0" role="alert" style="background-color: #2b4772; border: 1px solid #2b4772; color: #c1e8ff !important; font-weight: 500; border-radius: 10px; font-size: 110%;">
-          <i class="fas fa-info-circle ms-2" style="color: #c1e8ff !important;"></i>
-          <strong style="color: #c1e8ff !important;">توجه:</strong> <span style="color: #c1e8ff !important;">پروفایل هایی که نام متخصص در آن ذکر نشده فعلا فعال نیستند</span>
-        </div>
         <div class="alert alert-warning mt-3 mb-0" role="alert" style="background-color: #2b4772; border: 1px solid #2b4772; color: #c1e8ff !important; font-weight: 500; border-radius: 10px; font-size: 110%;">
           <i class="fas fa-shield-alt ms-2" style="color: #c1e8ff !important;"></i>
           <span style="color: #c1e8ff !important;">به‌منظور محافظت از حریم خصوصی افراد طبق قانون، هیچ فردی دیگری جز کاربر سوال کننده و متخصص مربوطه به محتوای سؤال و پاسخ دسترسی ندارد!</span>
@@ -67,7 +63,7 @@
         href="{% url 'my_questions' %}"
         class="btn position-relative askme-action-btn askme-primary-btn"
       >
-        <i class="fas fa-list-alt"></i>مشاهده سوالات من
+        <i class="fas fa-list-alt"></i>مشاهدهٔ سؤال‌های من
         {% if answered_count > 0 %}
         <span
           class="position-absolute top-0 end-0 translate-middle badge rounded-pill bg-danger notification-badge"
