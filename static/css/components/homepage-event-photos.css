@@ -62,7 +62,19 @@
   box-shadow: 0 8px 20px rgba(43,71,114,.13);
   border-color: #5483b3;
 }
-.homepage .upcoming-event-card:focus-visible { outline: 3px solid #5483b3; outline-offset: 3px; }
+.homepage .upcoming-event-card:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -5px;
+}
+.homepage .upcoming-event-card:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 2px solid #052659;
+  border-radius: inherit;
+  pointer-events: none;
+}
 @media (min-width: 768px) {
   .homepage .upcoming-events-scroll { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .homepage .upcoming-event-card { width: auto; }
