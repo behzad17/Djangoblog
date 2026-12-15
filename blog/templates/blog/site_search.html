@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load plain_text %}
 {% block title %}جست‌وجوی پیوند | Peyvand{% endblock title %}
 {% block content %}
 <main class="container py-4 py-md-5" dir="rtl">
@@ -60,7 +61,7 @@
                     <a class="fw-semibold" href="{{ item.search_url }}" rel="noopener noreferrer"><bdi>{{ item.title }}</bdi></a>
                   {% else %}<strong dir="auto">{{ item.title }}</strong>{% endif %}
                   <div class="small text-muted">{{ item.category.name_fa }}{% if item.search_domain %} · <bdi>{{ item.search_domain }}</bdi>{% endif %}</div>
-                  {% firstof item.short_description item.description as summary %}
+                  {% firstof item.short_description|plain_text|truncatewords:22 item.description|plain_text|truncatewords:22 as summary %}
                 {% elif group.key == 'ads' %}
                   {% if item.plan == 'pro' or user.is_authenticated and item.owner_id == user.id %}
                     <a class="fw-semibold" href="{% url 'ads:ad_detail' item.slug %}"><bdi>{{ item.title }}</bdi></a>
@@ -81,9 +82,9 @@
                   {% elif item.category %}
                     <div class="small text-muted">{{ item.category.name }}</div>
                   {% endif %}
-                  {% firstof item.excerpt item.content as summary %}
+                  {% firstof item.excerpt|plain_text|truncatewords:22 item.content|plain_text|truncatewords:22 as summary %}
                 {% endif %}
-                {% if group.key != 'ads' and summary %}<p class="mb-0 mt-1" dir="auto">{{ summary|striptags|truncatewords:22 }}</p>{% endif %}
+                {% if group.key != 'ads' and summary %}<p class="mb-0 mt-1" dir="auto">{{ summary }}</p>{% endif %}
               </li>
             {% endfor %}
           </ul>

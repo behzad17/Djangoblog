@@ -1,4 +1,4 @@
-{% load static %}
+{% load static plain_text %}
 <article class="post-card{% if extra_class %} {{ extra_class }}{% endif %}">
   <a
     href="{{ post.get_absolute_url }}"
@@ -64,7 +64,7 @@
       </div>
     {% endif %}
     {% if show_excerpt == True and post.excerpt %}
-      <p class="post-card__excerpt">{{ post.excerpt|truncatewords:15 }}</p>
+      <p class="post-card__excerpt">{{ post.excerpt|plain_text|truncatewords:15 }}</p>
     {% endif %}
   </div>
 </article>
