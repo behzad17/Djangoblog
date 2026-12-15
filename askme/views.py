@@ -5,7 +5,7 @@ Views for the Ask Me Q&A system.
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.utils import timezone
 from django.db.models import Q
 from ratelimit.decorators import ratelimit
@@ -21,7 +21,7 @@ def ask_me(request):
     Public view - anyone can see moderators, but only authenticated users can ask questions.
     """
     try:
-        moderators = list_publicly_visible_experts()
+        moderators = sorted(list_publicly_visible_experts(), key=lambda expert: not expert.accepts_questions)
     except Exception:
         moderators = []
     
@@ -83,7 +83,9 @@ def ask_question(request, moderator_id):
     Handle question submission via AJAX or form POST.
     Only authenticated users can ask questions.
     """
-    moderator = get_object_or_404(Moderator, id=moderator_id, is_active=True)
+    moderator = get_object_or_404(Moderator.objects.select_related('user'), id=moderator_id, is_active=True)
+    if not moderator.accepts_questions:
+        raise Http404
     
     if request.method == "POST":
         form = QuestionForm(request.POST)

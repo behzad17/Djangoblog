@@ -52,6 +52,8 @@
             {% endif %}
           </div>
 
+          <p class="mb-3">پاسخ متخصص را در بخش <a href="{% url 'my_questions' %}">سؤال‌های من</a> می‌بینید.</p>
+
           <form method="post" action="{% url 'ask_question' moderator.id %}">
             {% csrf_token %}
             

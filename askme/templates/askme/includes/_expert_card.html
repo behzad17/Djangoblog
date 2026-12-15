@@ -32,23 +32,15 @@
         <i class="fas fa-question-circle ms-1"></i>{{ expert.get_directory_question_count }} سوال پاسخ داده شده
       </small>
     </div>
-    {% if user.is_authenticated %}
-    {% if expert.slug %}
+    {% if not expert.accepts_questions %}
+    <p class="small text-muted mb-0 py-1">فعلاً سؤال نمی‌پذیرد</p>
+    {% elif user.is_authenticated %}
     <a
       href="{% url 'expert_profile' expert.slug %}"
       class="btn btn-primary btn-sm w-100 ask-question-btn"
     >
       <i class="fas fa-paper-plane ms-2"></i>پرسیدن سوال
     </a>
-    {% else %}
-    <button
-      type="button"
-      class="btn btn-primary btn-sm w-100 ask-question-btn"
-      disabled
-    >
-      <i class="fas fa-paper-plane ms-2"></i>پرسیدن سوال
-    </button>
-    {% endif %}
     {% else %}
     <a
       href="{% url 'account_login' %}"
