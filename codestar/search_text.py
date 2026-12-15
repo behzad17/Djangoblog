@@ -13,8 +13,8 @@ def normalize_search_text(value):
 
 
 def search_matches(queryset, fields, query, *, alias_prefix="section_search"):
-    """Return normalized substring predicates in field order."""
-    needle = normalize_search_text(query)
+    """Return substring predicates in field order for a string or normalized alternatives."""
+    needles = [normalize_search_text(query)] if isinstance(query, str) else query
     aliases = {}
     matches = []
     for index, field in enumerate(fields):
@@ -23,5 +23,8 @@ def search_matches(queryset, fields, query, *, alias_prefix="section_search"):
             expression = Replace(expression, Value(source), Value(target), output_field=CharField())
         alias = f'{alias_prefix}_{index}'
         aliases[alias] = expression
-        matches.append(Q(**{f'{alias}__icontains': needle}))
+        match = Q()
+        for needle in needles:
+            match |= Q(**{f'{alias}__icontains': needle})
+        matches.append(match)
     return queryset.alias(**aliases), matches

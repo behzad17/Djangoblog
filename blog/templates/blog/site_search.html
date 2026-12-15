@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}جست‌وجوی پیوند | Peyvand{% endblock title %}
+{% block content %}
+<main class="container py-4 py-md-5" dir="rtl">
+  <h1 class="h2 mb-3">جست‌وجوی پیوند</h1>
+  <form method="get" action="{% url 'site_search' %}" role="search" class="mb-4">
+    <label for="site-query" class="visually-hidden">عبارت جست‌وجو</label>
+    <div class="d-flex gap-2">
+      <input id="site-query" class="form-control" type="search" name="q" dir="auto"
+             value="{{ query }}" maxlength="200" placeholder="مطلب، رویداد، خدمات یا لینک مفید" required>
+      <button class="btn btn-primary" type="submit">جست‌وجو</button>
+    </div>
+    {% if section and section != 'all' %}<input type="hidden" name="section" value="{{ section }}">{% endif %}
+    {% if archive %}<input type="hidden" name="archive" value="1">{% endif %}
+  </form>
+
+  {% if query %}
+  <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="بخش‌های نتایج جست‌وجو">
+    <a class="btn btn-sm {% if section == 'all' %}btn-primary{% else %}btn-outline-primary{% endif %}"
+       {% if section == 'all' %}aria-current="page"{% endif %}
+       href="?q={{ query|urlencode }}">همه{% if not archive %} ({{ total_count }}){% endif %}</a>
+    {% for group in groups %}
+    <a class="btn btn-sm {% if section == group.key %}btn-primary{% else %}btn-outline-primary{% endif %}"
+       {% if section == group.key %}aria-current="page"{% endif %}
+       href="?q={{ query|urlencode }}&amp;section={{ group.key }}{% if archive and group.key == 'events' %}&amp;archive=1{% endif %}">
+      {{ group.label }} ({{ group.count }})
+    </a>
+    {% endfor %}
+  </nav>
+
+  {% if section == 'events' %}
+    <a class="btn btn-sm btn-outline-secondary mb-3"
+       href="?q={{ query|urlencode }}&amp;section=events{% if not archive %}&amp;archive=1{% endif %}">
+      {% if archive %}نمایش رویدادهای جاری و پیش رو{% else %}جست‌وجو در آرشیو{% endif %}
+    </a>
+  {% endif %}
+
+  {% if section == 'all' and not total_count %}
+    <p role="status">نتیجه‌ای برای «<bdi>{{ query }}</bdi>» پیدا نشد.</p>
+  {% endif %}
+  {% for group in groups %}
+    {% if section == group.key or group.page %}
+      <section class="mb-4" aria-labelledby="results-{{ group.key }}">
+        <div class="d-flex flex-wrap gap-2 align-items-baseline justify-content-between mb-2">
+          <h2 class="h4 mb-0" id="results-{{ group.key }}">
+            {% if group.key == 'events' %}
+              {% if archive %}آرشیو رویدادها{% else %}رویدادهای جاری و پیش رو{% endif %}
+            {% else %}{{ group.label }}{% endif %}
+          </h2>
+          {% if section == 'all' and group.count > 3 %}
+            <a href="?q={{ query|urlencode }}&amp;section={{ group.key }}">مشاهدهٔ همهٔ {{ group.label }}</a>
+          {% endif %}
+        </div>
+        {% if group.page %}
+          <ul class="list-group">
+            {% for item in group.page %}
+              <li class="list-group-item py-3">
+                {% if group.key == 'links' %}
+                  {% if item.search_url %}
+                    <a class="fw-semibold" href="{{ item.search_url }}" rel="noopener noreferrer"><bdi>{{ item.title }}</bdi></a>
+                  {% else %}<strong dir="auto">{{ item.title }}</strong>{% endif %}
+                  <div class="small text-muted">{{ item.category.name_fa }}{% if item.search_domain %} · <bdi>{{ item.search_domain }}</bdi>{% endif %}</div>
+                  {% firstof item.short_description item.description as summary %}
+                {% elif group.key == 'ads' %}
+                  {% if item.plan == 'pro' or user.is_authenticated and item.owner_id == user.id %}
+                    <a class="fw-semibold" href="{% url 'ads:ad_detail' item.slug %}"><bdi>{{ item.title }}</bdi></a>
+                  {% elif item.search_url %}
+                    <a class="fw-semibold" href="{{ item.search_url }}" rel="noopener noreferrer"><bdi>{{ item.title }}</bdi></a>
+                  {% else %}<strong dir="auto">{{ item.title }}</strong>{% endif %}
+                  <div class="small text-muted">{{ item.category.name }}{% if item.subcategory_label %} · {{ item.subcategory_label }}{% endif %}{% if item.city %} · <bdi>{{ item.city }}</bdi>{% endif %}</div>
+                {% else %}
+                  <a class="fw-semibold" href="{{ item.get_absolute_url }}"><bdi>{{ item.title }}</bdi></a>
+                  {% if group.key == 'events' %}
+                    <div class="small text-muted">
+                      <time datetime="{{ item.event_start_date|date:'Y-m-d' }}">{{ item.event_start_date|date:'Y-m-d' }}</time>
+                      {% if item.event_end_date and item.event_end_date != item.event_start_date %}
+                        تا <time datetime="{{ item.event_end_date|date:'Y-m-d' }}">{{ item.event_end_date|date:'Y-m-d' }}</time>
+                      {% endif %}
+                      {% if item.search_city %} · <bdi>{{ item.search_city }}</bdi>{% endif %}
+                    </div>
+                  {% elif item.category %}
+                    <div class="small text-muted">{{ item.category.name }}</div>
+                  {% endif %}
+                  {% firstof item.excerpt item.content as summary %}
+                {% endif %}
+                {% if group.key != 'ads' and summary %}<p class="mb-0 mt-1" dir="auto">{{ summary|striptags|truncatewords:22 }}</p>{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p role="status">نتیجه‌ای در این بخش پیدا نشد.</p>
+        {% endif %}
+
+        {% if section == group.key and group.page.has_other_pages %}
+          <nav class="d-flex align-items-center gap-3 mt-3" aria-label="صفحه‌های نتایج">
+            {% if group.page.has_previous %}
+              <a class="btn btn-sm btn-outline-primary" href="?q={{ query|urlencode }}&amp;section={{ section }}{% if archive %}&amp;archive=1{% endif %}&amp;page={{ group.page.previous_page_number }}">قبلی</a>
+            {% endif %}
+            <span>صفحهٔ {{ group.page.number }} از {{ group.page.paginator.num_pages }}</span>
+            {% if group.page.has_next %}
+              <a class="btn btn-sm btn-outline-primary" href="?q={{ query|urlencode }}&amp;section={{ section }}{% if archive %}&amp;archive=1{% endif %}&amp;page={{ group.page.next_page_number }}">بعدی</a>
+            {% endif %}
+          </nav>
+        {% endif %}
+      </section>
+    {% endif %}
+  {% endfor %}
+  {% endif %}
+</main>
+{% endblock content %}

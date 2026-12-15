@@ -1,9 +1,11 @@
 from . import views
 from . import views_search
+from .site_search import site_search
 from django.urls import path
 
 urlpatterns = [
     path('', views.PostList.as_view(), name='home'),
+    path('site-search/', site_search, name='site_search'),
     path('search/', views_search.search_posts, name='search'),
     path('posts/categories/', views.user_post_categories, name='user_post_categories'),
     path('category/<slug:category_slug>/', views.category_posts, name='category_posts'),
