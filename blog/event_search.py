@@ -9,6 +9,10 @@ from codestar.search_text import normalize_search_text, search_matches
 from .templatetags.event_display import event_card_city
 
 
+# Swedish places Å, Ä and Ö after Z, in that order.
+SWEDISH_SORT_ORDER = str.maketrans('åäö', '{|}')
+
+
 def filter_events(posts, params):
     today = timezone.localdate()
     period = params.get('when', '')
@@ -22,6 +26,26 @@ def filter_events(posts, params):
     posts = posts.filter(event_start_date__isnull=False).alias(
         event_finish=Coalesce('event_end_date', 'event_start_date')
     )
+    normalized_city = normalize_search_text(city)
+    city_key = CITY_KEYS.get(normalized_city, normalized_city)
+    cities = {}
+    city_ids = []
+    city_posts = posts.only('pk', 'event_city', 'event_location').select_related(None)
+    for post in city_posts.order_by('pk').iterator():
+        label = event_card_city(post)
+        normalized = normalize_search_text(label)
+        if not normalized:
+            continue
+        key = CITY_KEYS.get(normalized, normalized)
+        cities.setdefault(key, CITY_ALIASES[key][0] if key in CITY_ALIASES else label)
+        if key == city_key:
+            city_ids.append(post.pk)
+
+    city_options = sorted(
+        cities.items(),
+        key=lambda option: option[1].casefold().translate(SWEDISH_SORT_ORDER),
+    )
+
     if period == 'archive':
         posts = posts.filter(event_finish__lt=today).order_by('-event_start_date', '-pk')
     else:
@@ -34,14 +58,7 @@ def filter_events(posts, params):
         else:
             period = ''
 
-    if city:
-        normalized = normalize_search_text(city)
-        city_key = CITY_KEYS.get(normalized, normalized)
-        city_ids = []
-        for post in posts.only('pk', 'event_city', 'event_location').select_related(None).iterator():
-            candidate = normalize_search_text(event_card_city(post))
-            if CITY_KEYS.get(candidate, candidate) == city_key:
-                city_ids.append(post.pk)
+    if city_key:
         posts = posts.filter(pk__in=city_ids)
 
     if query:
@@ -62,4 +79,4 @@ def filter_events(posts, params):
         )
         posts = posts.filter(address_match)
 
-    return posts, {'q': query, 'city': city, 'address': address, 'when': period}
+    return posts, {'q': query, 'city': city_key, 'address': address, 'when': period}, city_options

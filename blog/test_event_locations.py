@@ -56,10 +56,31 @@ class EventLocationTests(TestCase):
         url = reverse('category_posts', args=[self.category.slug])
         response = self.client.get(url, {'city': 'گوتنبرگ', 'address': 'götaplatsen 4', 'q': 'konsert'})
         self.assertEqual(list(response.context['post_list']), [self.event])
-        self.assertContains(response, 'name="address"')
-        self.assertContains(response, 'value="götaplatsen 4"')
+        self.assertNotContains(response, 'name="address"')
+        self.assertNotContains(response, 'name="q"')
+        self.assertContains(response, f'href="{reverse("create_post")}"')
 
     def test_address_filter_also_finds_legacy_locations(self):
         url = reverse('category_posts', args=[self.category.slug])
         response = self.client.get(url, {'address': 'Sveavägen'})
         self.assertEqual(list(response.context['post_list']), [self.legacy_event])
+
+    def test_city_choices_are_sorted_and_match_persian_events(self):
+        for index, city in enumerate(('اوربرو', 'بوروس', 'یوتبوری', 'شهر نمونه')):
+            Post.objects.create(
+                category=self.category, author=self.author, title=city,
+                slug=f'city-{index}', event_start_date=self.event.event_start_date,
+                event_city=city, status=1,
+            )
+
+        url = reverse('category_posts', args=[self.category.slug])
+        response = self.client.get(url, {'city': 'Göteborg'})
+        self.assertEqual(
+            [label for _, label in response.context['event_cities']],
+            ['Borås', 'Göteborg', 'Stockholm', 'Örebro', 'شهر نمونه'],
+        )
+        self.assertEqual(
+            set(response.context['post_list'].object_list.values_list('event_city', flat=True)),
+            {'Göteborg', 'یوتبوری'},
+        )
+        self.assertContains(response, '<option value="göteborg" selected>Göteborg</option>')
