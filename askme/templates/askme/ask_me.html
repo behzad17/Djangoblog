@@ -38,6 +38,26 @@
     </div>
   </div>
 
+  {% if user.is_authenticated %}
+  <div class="askme-actions d-flex justify-content-center mb-4">
+    {% if user.moderator_profile %}
+    <a href="{% url 'moderator_dashboard' %}" class="btn askme-action-btn askme-secondary-btn">
+      <i class="fas fa-tachometer-alt" aria-hidden="true"></i>پنل متخصص
+    </a>
+    {% else %}
+    <a href="{% url 'my_questions' %}" class="btn position-relative askme-action-btn askme-primary-btn">
+      <i class="fas fa-list-alt" aria-hidden="true"></i>مشاهدهٔ سؤال‌های من
+      {% if answered_count > 0 %}
+      <span class="position-absolute top-0 end-0 translate-middle badge rounded-pill bg-danger notification-badge">
+        {{ answered_count }}
+        <span class="visually-hidden">سؤال‌های پاسخ‌داده‌شده</span>
+      </span>
+      {% endif %}
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+
   {% if moderators %}
   <div class="row g-4 justify-content-center">
     {% for moderator in moderators %}
@@ -52,36 +72,6 @@
       <p class="text-muted">
         در حال حاضر متخصصی در دسترس نیست. لطفاً بعداً بررسی کنید.
       </p>
-    </div>
-  </div>
-  {% endif %}
-  {% if user.is_authenticated %}
-  <div class="row mt-5">
-    <div class="col-12">
-      <div class="askme-actions d-flex justify-content-center gap-3">
-        <a
-        href="{% url 'my_questions' %}"
-        class="btn position-relative askme-action-btn askme-primary-btn"
-      >
-        <i class="fas fa-list-alt"></i>مشاهدهٔ سؤال‌های من
-        {% if answered_count > 0 %}
-        <span
-          class="position-absolute top-0 end-0 translate-middle badge rounded-pill bg-danger notification-badge"
-        >
-          {{ answered_count }}
-          <span class="visually-hidden">سوالات پاسخ داده شده</span>
-        </span>
-        {% endif %}
-      </a>
-      {% if user.moderator_profile %}
-      <a
-        href="{% url 'moderator_dashboard' %}"
-        class="btn askme-action-btn askme-secondary-btn"
-      >
-        <i class="fas fa-tachometer-alt"></i>پنل متخصص
-      </a>
-      {% endif %}
-      </div>
     </div>
   </div>
   {% endif %}
