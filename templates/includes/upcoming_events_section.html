@@ -15,13 +15,12 @@
   </div>
 
   <div class="upcoming-events-scroll-wrap">
-    <div class="upcoming-events-scroll" role="list">
+    <div class="upcoming-events-scroll">
       {% for post in upcoming_events %}
       <a
         href="{{ post.get_absolute_url }}"
         class="upcoming-event-card"
-        role="listitem"
-        title="{{ post.title }}"
+        aria-labelledby="upcoming-event-title-{{ post.pk }}"
       >
         <div class="upcoming-event-card__media">
           {% if post.featured_image and 'placeholder' not in post.featured_image.url %}
@@ -37,7 +36,7 @@
           {% endlanguage %}
         </div>
         <div class="upcoming-event-card__body text-center">
-          <h4 class="upcoming-event-card__title"><bdi dir="auto">{{ post.title }}</bdi></h4>
+          <h4 class="upcoming-event-card__title" id="upcoming-event-title-{{ post.pk }}"><bdi dir="auto">{{ post.title }}</bdi></h4>
           {% with city=post|event_card_city %}
           {% if city %}
           <p class="upcoming-event-card__location">

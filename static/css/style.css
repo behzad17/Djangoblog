@@ -11642,3 +11642,31 @@ body .ad-banner + .flash-messages-container:has(.alert) {
     min-width: 0;
   }
 }
+
+/* Keep keyboard focus clear of the fixed navigation. */
+html {
+  scroll-padding-block-start: calc(var(--navbar-height, 65px) + .5rem);
+}
+
+.skip-to-content {
+  position: fixed;
+  inset-block-start: .75rem;
+  inset-inline-start: .75rem;
+  z-index: 1100;
+  transform: translateY(calc(-100% - 1rem));
+  padding: .6rem 1rem;
+  border-radius: .4rem;
+  background: #fff;
+  color: #052659;
+  font-weight: 700;
+}
+
+.skip-to-content:focus {
+  transform: none;
+}
+
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid #052659;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}

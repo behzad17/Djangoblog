@@ -149,6 +149,7 @@
   <body
     class="d-flex flex-column h-100 main-bg {% block body_class %}rtl{% endblock %}"
   >
+    <a class="skip-to-content" href="#main-content">رفتن به محتوای اصلی</a>
     <!-- Main Navigation Bar -->
     <nav class="navbar navbar-expand-lg navbar-dark shadow-sm" style="background-color: #2b4772 !important;">
       <div class="container-fluid">
@@ -536,7 +537,7 @@
     {% endif %}
 
     <!-- Main Content Area -->
-    <main class="flex-shrink-0 main-bg">
+    <main id="main-content" class="flex-shrink-0 main-bg" tabindex="-1">
       <!-- Content Block - To be overridden by child templates -->
       {% block content %}
       <!-- Content Goes here -->
