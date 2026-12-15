@@ -978,8 +978,9 @@ def category_posts(request, category_slug):
     ).order_by('-created_on')
     
     event_filters = {}
+    event_cities = []
     if category.slug == 'events-announcements':
-        posts, event_filters = filter_events(posts, request.GET)
+        posts, event_filters, event_cities = filter_events(posts, request.GET)
     event_query = urlencode({key: value for key, value in event_filters.items() if value})
 
     # Pagination: 24 posts per page
@@ -1000,6 +1001,7 @@ def category_posts(request, category_slug):
             'categories': categories,
             'is_paginated': page_obj.has_other_pages(),
             'event_filters': event_filters,
+            'event_cities': event_cities,
             'event_query': event_query,
         }
     )

@@ -6,6 +6,13 @@ CITY_ALIASES = {
     'stockholm': ('Stockholm', 'استکهلم', 'استاکهلم'),
     'göteborg': ('Göteborg', 'Goteborg', 'Gothenburg', 'گوتنبرگ', 'یوتبوری', 'گوتنبورگ'),
     'malmö': ('Malmö', 'Malmo', 'مالمو', 'مالموئه'),
+    'borås': ('Borås', 'Boras', 'بوروس', 'بوراس', 'بورُس'),
+    'helsingborg': ('Helsingborg', 'هلسینگبورگ', 'هلسینبورگ'),
+    'linköping': ('Linköping', 'Linkoping', 'لینشوپینگ', 'لینکوپینگ'),
+    'lund': ('Lund', 'لوند', 'لند'),
+    'uppsala': ('Uppsala', 'اوپسالا', 'اپسالا', 'آپ‌سالا', 'اوپ‌سالا'),
+    'västerås': ('Västerås', 'Vasteras', 'وستروس', 'وستراس'),
+    'örebro': ('Örebro', 'Orebro', 'اوربرو', 'اوره‌برو', 'اُربرو'),
 }
 CITY_KEYS = {
     normalize_search_text(name): key
