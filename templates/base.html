@@ -1,4 +1,5 @@
 {% load static %}
+{% now 'md' as christmas_date %}
 {% url 'home' as home_url %}
 {% url 'about' as about_url %}
 {% url 'ask_me' as ask_me_url %}
@@ -119,6 +120,10 @@
 
     <link rel="stylesheet" href="{% static 'css/components/desktop-glow-menu.css' %}?v=20261102-1" media="(min-width: 992px)" />
 
+    {% if christmas_date >= '1201' or christmas_date <= '0106' %}
+    <link rel="stylesheet" href="{% static 'css/components/navbar-christmas.css' %}?v=20261222-1" />
+    {% endif %}
+
     <!-- Structured Data - Organization Schema -->
     <script type="application/ld+json">
     {
@@ -155,7 +160,7 @@
       <div class="container-fluid">
         <!-- Brand Logo -->
         <a class="navbar-brand" href="{{ home_url }}">
-          <span class="brand-tagline"><span class="brand-tagline__name">پیوند؛</span> شبکه اجتماعی ایرانیانِ سوئد</span>
+          <span class="brand-tagline"><span class="brand-tagline__name{% if christmas_date >= '1201' or christmas_date <= '0106' %} brand-tagline__name--christmas{% endif %}">پیوند؛{% if christmas_date >= '1201' or christmas_date <= '0106' %}<span class="brand-christmas-hat" aria-hidden="true"></span>{% endif %}</span> شبکه اجتماعی ایرانیانِ سوئد</span>
         </a>
         <div class="d-flex d-lg-none align-items-center gap-2">
           <button
