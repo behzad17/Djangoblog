@@ -1,0 +1,38 @@
+/* A small, non-interactive Christmas accent on the navbar wordmark. */
+.navbar .brand-tagline__name--christmas {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.navbar .brand-christmas-hat {
+  position: absolute;
+  top: -0.48em;
+  right: 0.06em;
+  width: 0.94em;
+  height: 0.68em;
+  transform: rotate(16deg);
+  transform-origin: 50% 85%;
+  pointer-events: none;
+  background: radial-gradient(circle at 87% 35%, #fff 0 0.11em, transparent 0.13em);
+}
+
+.navbar .brand-christmas-hat::before {
+  content: "";
+  position: absolute;
+  inset: 0 12% 18% 0;
+  background: linear-gradient(125deg, #f34b4b, #b91c32);
+  clip-path: polygon(0 100%, 16% 48%, 34% 13%, 54% 3%, 81% 8%, 100% 42%, 76% 34%, 70% 100%);
+}
+
+.navbar .brand-christmas-hat::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: -3%;
+  width: 82%;
+  height: 28%;
+  background: #fff;
+  border-radius: 999px;
+  box-shadow: 0 1px 2px rgb(5 38 89 / 30%);
+}
