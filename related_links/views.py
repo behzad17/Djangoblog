@@ -57,6 +57,19 @@ def links_list(request):
         query = ''
     categories = UsefulLinkCategory.objects.filter(is_active=True)
 
+    # Retired category bookmarks now lead to the housing directory.
+    if category_slug == "public-figures":
+        params = request.GET.copy()
+        if categories.filter(slug="housing").exists():
+            params["category"] = "housing"
+        else:
+            params.pop("category", None)
+            params.pop("type", None)
+        target = reverse("related_links:links_list")
+        if params:
+            target += "?" + params.urlencode()
+        return redirect(target)
+
     if not category_slug and not query and legacy_type in LEGACY_TYPE_TO_CATEGORY_SLUG:
         category_slug = LEGACY_TYPE_TO_CATEGORY_SLUG.get(legacy_type)
         if category_slug:
