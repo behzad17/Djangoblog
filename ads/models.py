@@ -2,6 +2,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.contrib.auth.models import User
 from cloudinary.models import CloudinaryField
+from django.urls import reverse
 from django.utils.text import slugify
 from django.utils import timezone
 
@@ -244,6 +245,14 @@ class Ad(models.Model):
                 counter += 1
             self.slug = slug
         super().save(*args, **kwargs)
+
+    def get_public_url(self):
+        """Return the appropriate public destination for the ad's plan."""
+        if self.plan == "pro":
+            return reverse("ads:ad_detail", args=[self.slug])
+        # Free ads have no public detail page. Use the exact listing (not a
+        # title search, which can match duplicates or change after editing).
+        return f"{reverse('ads:ads_home')}?ad={self.pk}#directory-results-heading"
 
     def is_currently_visible(self):
         """

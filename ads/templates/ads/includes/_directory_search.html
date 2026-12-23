@@ -32,8 +32,13 @@
 {% if results_page is not None %}
 <section class="mb-4" aria-labelledby="directory-results-heading">
   <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-3">
+    {% if selected_listing %}
+    <h2 id="directory-results-heading" class="h4 mb-0">آگهی در بخش مشاغل و خدمات</h2>
+    <a href="{% url 'ads:ads_home' %}" class="btn btn-sm btn-outline-secondary">بازگشت به مشاغل و خدمات</a>
+    {% else %}
     <h2 id="directory-results-heading" class="h4 mb-0">نتایج جست‌وجو ({{ results_page.paginator.count }})</h2>
     <a href="{% url 'ads:ads_home' %}" class="btn btn-sm btn-outline-secondary">پاک کردن جست‌وجو</a>
+    {% endif %}
   </div>
   {% if results_page.object_list %}
   <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
@@ -55,7 +60,11 @@
   </nav>
   {% endif %}
   {% else %}
+  {% if selected_listing %}
+  <p class="alert alert-light border mb-0">این آگهی در حال حاضر در دسترس نیست یا حذف شده است.</p>
+  {% else %}
   <p class="alert alert-light border mb-0">آگهی مرتبطی پیدا نشد. نام خدمت یا شهر را تغییر دهید.</p>
+  {% endif %}
   {% endif %}
 </section>
 {% endif %}

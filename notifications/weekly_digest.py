@@ -158,7 +158,7 @@ def _ad_featured_item(ad):
     return {
         'title': ad.title,
         'description': _ad_description(ad),
-        'url': build_site_url(reverse('ads:ad_detail', args=[ad.slug])),
+        'url': build_site_url(ad.get_public_url()),
         'thumbnail_url': thumbnail_url,
     }
 

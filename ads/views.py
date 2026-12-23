@@ -39,8 +39,20 @@ def ad_category_list(request):
     city = request.GET.get("city", "").strip()[:100]
     results, city_choices = filter_directory(visible_ads, query, city)
     active_category_slug = request.GET.get("category") or request.GET.get("cat")
+    selected_listing = request.GET.get("ad")
+    if selected_listing is not None:
+        # Link directly to one public listing without exposing hidden ads.
+        try:
+            ad_id = int(selected_listing)
+            if not 0 < ad_id <= 2**63 - 1:
+                raise ValueError
+        except ValueError:
+            results = results.none()
+        else:
+            results = results.filter(pk=ad_id)
+
     page = None
-    if query or city:
+    if query or city or selected_listing is not None:
         ordered_results = results.order_by("-is_currently_featured", "priority_value", "-created_on", "-pk")
         page = Paginator(ordered_results, 24).get_page(request.GET.get("page"))
 
@@ -55,6 +67,7 @@ def ad_category_list(request):
             "city": city,
             "city_choices": city_choices,
             "results_page": page,
+            "selected_listing": selected_listing is not None,
         },
     )
 
@@ -226,12 +239,20 @@ def ad_list_by_category(request, category_slug):
     return render(request, "ads/ads_by_category.html", context)
 
 
+def _ad_unavailable(request):
+    """Show the same localized response for missing or non-public ads."""
+    if request.method in ("GET", "HEAD"):
+        return render(request, "ads/ad_unavailable.html", status=404)
+    raise Http404("Ad is not currently visible.")
+
+
 @ratelimit(key='ip', rate='20/m', method='POST', block=True)
 def ad_detail(request, slug):
     """
     Detail page for a single ad.
 
     Public users (including anonymous visitors) may view visible Pro ads.
+    Old links to visible Free ads redirect to their public directory card.
     Owners may view their own ads regardless of plan, approval, active status,
     or date window (e.g. Pro request).
     
@@ -239,19 +260,23 @@ def ad_detail(request, slug):
     POST actions require authentication.
     Comments are published immediately (no moderation).
     """
-    ad = get_object_or_404(
-        Ad.objects.select_related('category', 'owner').prefetch_related('gallery_images'),
-        slug=slug,
+    ad = (
+        Ad.objects.select_related('category', 'owner')
+        .prefetch_related('gallery_images')
+        .filter(slug=slug)
+        .first()
     )
+    if ad is None:
+        return _ad_unavailable(request)
 
     is_owner = request.user.is_authenticated and ad.owner_id == request.user.id
     if not is_owner:
-        if ad.plan != 'pro':
-            raise Http404(
-                "Free ads do not have detail pages. Only Pro ads can be viewed in detail."
-            )
         if not _visible_ads_queryset().filter(pk=ad.pk).exists():
-            raise Http404("Ad is not currently visible.")
+            return _ad_unavailable(request)
+        if ad.plan != 'pro':
+            if request.method in ("GET", "HEAD"):
+                return redirect(ad.get_public_url())
+            raise Http404("Free ads do not have public detail pages.")
     
     # Increment aggregated view count (only for GET requests)
     # Wrap in try-except to prevent tracking errors from breaking the page
