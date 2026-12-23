@@ -41,7 +41,8 @@ class DirectorySearchTests(TestCase):
         self.assertContains(response, "https://example.com/auto")
         free_detail = reverse("ads:ad_detail", args=["directory-auto-city"])
         self.assertNotContains(response, free_detail)
-        self.assertEqual(self.client.get(free_detail).status_code, 404)
+        free_ad = Ad.objects.get(slug="directory-auto-city")
+        self.assertRedirects(self.client.get(free_detail), free_ad.get_public_url())
 
     def test_search_business_by_name(self):
         response = self.client.get(reverse("ads:ads_home"), {"q": "fix clean"})

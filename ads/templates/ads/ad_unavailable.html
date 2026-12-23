@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}آگهی در دسترس نیست | پیوند{% endblock title %}
+
+{% block content %}
+<div class="container py-5 text-center" dir="rtl">
+  <h1 class="h3 mb-3">آگهی در دسترس نیست</h1>
+  <p class="mb-4">این آگهی در حال حاضر در دسترس نیست یا حذف شده است.</p>
+  <a href="{% url 'ads:ads_home' %}" class="btn btn-primary">مشاهده مشاغل و خدمات</a>
+  {% if user.is_authenticated %}
+  <a href="{% url 'ads:my_ads' %}" class="btn btn-outline-secondary">مدیریت آگهی‌های من</a>
+  {% endif %}
+</div>
+{% endblock content %}

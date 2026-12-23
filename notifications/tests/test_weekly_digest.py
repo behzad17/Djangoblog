@@ -149,6 +149,23 @@ class WeeklyDigestContentTests(TestCase):
 
         self.assertEqual(context['cta_text'], 'مشاهده همه تازه‌های این هفته')
 
+    def test_weekly_digest_free_ad_links_to_directory(self):
+        ad = Ad.objects.create(
+            title='Free Business',
+            slug='free-business-digest',
+            category=self.ad_category,
+            owner=self.community_author,
+            target_url='https://example.com',
+            plan='free',
+            is_approved=True,
+            is_active=True,
+            url_approved=True,
+        )
+        period_end = timezone.localdate()
+        items = build_weekly_digest_featured_items(period_end - timedelta(days=7), period_end)
+        item = next(item for item in items if item['title'] == ad.title)
+        self.assertTrue(item['url'].endswith(ad.get_public_url()))
+
     @patch('blog.views.build_weekly_digest_page_context')
     def test_weekly_highlights_page_renders(self, mock_page_context):
         mock_page_context.return_value = {

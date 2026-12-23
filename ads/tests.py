@@ -93,11 +93,14 @@ class AdDetailAccessTests(AdsTestMixin, TestCase):
         response = self.client.get(self._detail_url(ad.slug))
         self.assertEqual(response.status_code, 200)
 
-    def test_public_user_gets_404_for_free_ad(self):
+    def test_public_user_is_redirected_to_free_ad_listing(self):
         ad = self._create_ad("public-free", plan="free")
         self.client.login(username="otheruser", password="password123")
-        response = self.client.get(self._detail_url(ad.slug))
-        self.assertEqual(response.status_code, 404)
+        response = self.client.get(self._detail_url(ad.slug), follow=True)
+        self.assertRedirects(response, ad.get_public_url())
+        self.assertContains(response, ad.title)
+        self.assertNotContains(response, ad.address)
+        self.assertNotContains(response, self._detail_url(ad.slug))
 
     def test_pro_ad_works_for_public_user(self):
         ad = self._create_ad("public-pro", plan="pro")
@@ -144,10 +147,54 @@ class AdDetailAccessTests(AdsTestMixin, TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, ad.title)
 
-    def test_anonymous_user_gets_404_for_free_ad(self):
+    def test_anonymous_user_is_redirected_to_free_ad_listing(self):
         ad = self._create_ad("anon-free", plan="free")
-        response = self.client.get(self._detail_url(ad.slug))
+        response = self.client.get(self._detail_url(ad.slug), follow=True)
+        self.assertRedirects(response, ad.get_public_url())
+        self.assertContains(response, ad.title)
+        self.assertNotContains(response, ad.address)
+        self.assertNotContains(response, self._detail_url(ad.slug))
+
+    def test_selected_listing_matches_exact_ad_even_with_duplicate_title(self):
+        ad = self._create_ad("selected-free", title="Duplicate business")
+        self._create_ad("duplicate-free", title=ad.title)
+        response = self.client.get(ad.get_public_url())
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [item.pk for item in response.context["results_page"]], [ad.pk]
+        )
+
+    def test_hidden_free_ads_are_not_exposed_by_old_or_new_links(self):
+        today = timezone.now().date()
+        for slug, fields in (
+            ("pending", {"is_approved": False}),
+            ("inactive", {"is_active": False}),
+            ("expired", {"end_date": today - timedelta(days=1)}),
+            ("scheduled", {"start_date": today + timedelta(days=1)}),
+        ):
+            with self.subTest(slug=slug):
+                ad = self._create_ad(f"hidden-free-{slug}", **fields)
+                old_response = self.client.get(self._detail_url(ad.slug))
+                self.assertContains(old_response, "آگهی در دسترس نیست", status_code=404)
+                self.assertNotContains(old_response, ad.title, status_code=404)
+                new_response = self.client.get(ad.get_public_url())
+                self.assertContains(new_response, "این آگهی در حال حاضر در دسترس نیست")
+                self.assertEqual(len(new_response.context["results_page"]), 0)
+                self.assertNotContains(new_response, ad.title)
+
+    def test_missing_ad_links_show_unavailable_message(self):
+        response = self.client.get(self._detail_url("nonexistent-ad"))
+        self.assertContains(response, "آگهی در دسترس نیست", status_code=404)
+        for ad_id in ("999999999", "invalid", "99999999999999999999999"):
+            response = self.client.get(reverse("ads:ads_home"), {"ad": ad_id})
+            self.assertContains(response, "این آگهی در حال حاضر در دسترس نیست")
+
+    def test_non_owner_cannot_post_to_free_ad_detail(self):
+        ad = self._create_ad("free-post")
+        self.client.force_login(self.other)
+        response = self.client.post(self._detail_url(ad.slug), {"body": "Comment"})
         self.assertEqual(response.status_code, 404)
+        self.assertFalse(AdComment.objects.filter(ad=ad).exists())
 
     def test_anonymous_post_comment_redirects_to_login(self):
         ad = self._create_ad("anon-comment-pro", plan="pro")

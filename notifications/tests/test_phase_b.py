@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+
 from django.conf import settings
 from django.contrib.admin.sites import AdminSite
 from django.contrib.auth.models import User
@@ -5,6 +7,7 @@ from django.contrib.messages.storage.fallback import FallbackStorage
 from django.contrib.sites.models import Site
 from django.core import mail
 from django.test import RequestFactory, TestCase, override_settings
+from django.urls import reverse
 
 from ads.admin import AdAdmin
 from ads.models import Ad, AdCategory, FavoriteAd
@@ -133,7 +136,7 @@ class PhaseBNotificationTests(TestCase):
         self.assertEqual(Notification.objects.count(), 0)
 
     def test_ad_approved_notification(self):
-        ad = self._create_ad(is_approved=False)
+        ad = self._create_ad(is_approved=False, image="")
 
         with self.captureOnCommitCallbacks(execute=True):
             ad.is_approved = True
@@ -144,6 +147,26 @@ class PhaseBNotificationTests(TestCase):
         self.assertEqual(notification.recipient, self.owner)
         self.assertTrue(notification.email_sent)
         self.assertIn('آگهی شما در پیوند تایید شد', mail.outbox[0].subject)
+        expected = f"{reverse('ads:ads_home')}?ad={ad.pk}#directory-results-heading"
+        self.assertTrue(notification.url.endswith(expected))
+        self.assertIn(notification.url, mail.outbox[0].body)
+        self.assertIn(notification.url, mail.outbox[0].alternatives[0][0])
+        destination = urlsplit(notification.url)
+        response = self.client.get(f"{destination.path}?{destination.query}")
+        self.assertContains(response, ad.title)
+        self.assertNotContains(response, reverse("ads:ad_detail", args=[ad.slug]))
+
+    def test_pro_approval_email_links_to_detail(self):
+        ad = self._create_ad(is_approved=False, plan='pro')
+        with self.captureOnCommitCallbacks(execute=True):
+            ad.is_approved = True
+            ad.save(update_fields=['is_approved'])
+
+        notification = Notification.objects.get()
+        self.assertTrue(notification.email_sent)
+        self.assertEqual(urlsplit(notification.url).path, reverse("ads:ad_detail", args=[ad.slug]))
+        self.assertIn(notification.url, mail.outbox[0].body)
+        self.assertIn(notification.url, mail.outbox[0].alternatives[0][0])
 
     def test_ad_approved_not_sent_on_initial_create(self):
         self._create_ad(is_approved=False)
@@ -184,6 +207,8 @@ class PhaseBNotificationTests(TestCase):
         self.assertEqual(notification.notification_type, NotificationType.AD_PRO)
         self.assertEqual(notification.recipient, self.owner)
         self.assertTrue(notification.email_sent)
+        self.assertEqual(urlsplit(notification.url).path, reverse("ads:ad_detail", args=[ad.slug]))
+        self.assertIn(notification.url, mail.outbox[0].body)
 
     def test_ad_favorited_in_app_only(self):
         ad = self._create_ad(is_approved=True)

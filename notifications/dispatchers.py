@@ -37,7 +37,7 @@ def notify_ad_approved(ad):
         return None
 
     copy = IN_APP_MESSAGES[NotificationType.AD_APPROVED]
-    url = build_site_url(reverse('ads:ad_detail', args=[ad.slug]))
+    url = build_site_url(ad.get_public_url())
 
     return NotificationService.notify(
         recipient=ad.owner,
@@ -85,7 +85,7 @@ def notify_ad_upgraded_to_pro(ad):
         return None
 
     copy = IN_APP_MESSAGES[NotificationType.AD_PRO]
-    url = build_site_url(reverse('ads:ad_detail', args=[ad.slug]))
+    url = build_site_url(ad.get_public_url())
 
     return NotificationService.notify(
         recipient=ad.owner,
