@@ -16,7 +16,6 @@ COMMUNITY_TO_USEFUL_LINK_CATEGORY_SLUGS: dict[str, list[str]] = {
         'podcasts',
         'movies-videos',
         'radio',
-        'public-figures',
         'iranian-community',
     ],
     'buy-sell': ['buy-sell'],
