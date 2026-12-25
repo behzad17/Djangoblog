@@ -1,32 +1,31 @@
-<section class="card shadow-sm mb-4" aria-labelledby="directory-search-heading">
-  <div class="card-body p-3 p-md-4">
-    <h2 id="directory-search-heading" class="h4 mb-3">جست‌وجوی مشاغل و خدمات</h2>
-    <form method="get" action="{% url 'ads:ads_home' %}" role="search">
-      <div class="row g-3 align-items-end">
-        <div class="col-md">
-          <label class="form-label" for="directory-query">نام یا نوع خدمت</label>
-          <input class="form-control" type="search" id="directory-query" name="q"
-                 maxlength="200" value="{{ query }}" placeholder="مثلاً نظافت یا تعمیر خودرو">
-        </div>
-        <div class="col-md">
-          <label class="form-label" for="directory-city">شهر</label>
-          <input class="form-control" type="search" id="directory-city" name="city"
-                 maxlength="100" value="{{ city }}" list="directory-cities"
-                 placeholder="مثلاً Göteborg یا گوتنبرگ">
-          <datalist id="directory-cities">
-            {% for choice in city_choices %}
-            <option value="{{ choice }}"></option>
-            {% endfor %}
-          </datalist>
-        </div>
-        <div class="col-md-auto">
-          <button class="btn btn-primary w-100" type="submit">
-            <i class="fas fa-search ms-1" aria-hidden="true"></i>جست‌وجو
-          </button>
-        </div>
-      </div>
-    </form>
+<section class="directory-search-panel" aria-labelledby="directory-search-heading">
+  <div class="directory-search-intro">
+    <span class="directory-search-symbol" aria-hidden="true"><i class="fas fa-briefcase"></i></span>
+    <h2 id="directory-search-heading">جست‌وجوی مشاغل و خدمات</h2>
   </div>
+  <form method="get" action="{% url 'ads:ads_home' %}" role="search" aria-labelledby="directory-search-heading" class="directory-search-form">
+    <div class="directory-search-grid">
+      <div class="directory-search-field">
+        <label for="directory-query"><i class="fas fa-search" aria-hidden="true"></i>نام یا نوع خدمت</label>
+        <input class="form-control" type="search" id="directory-query" name="q"
+               maxlength="200" value="{{ query }}" placeholder="مثلاً نظافت یا تعمیر خودرو">
+      </div>
+      <div class="directory-search-field">
+        <label for="directory-city"><i class="fas fa-map-marker-alt" aria-hidden="true"></i>شهر</label>
+        <input class="form-control" type="search" id="directory-city" name="city"
+               maxlength="100" value="{{ city }}" list="directory-cities"
+               placeholder="مثلاً Göteborg یا گوتنبرگ">
+        <datalist id="directory-cities">
+          {% for choice in city_choices %}
+          <option value="{{ choice }}"></option>
+          {% endfor %}
+        </datalist>
+      </div>
+      <button class="directory-search-submit" type="submit">
+        <i class="fas fa-search" aria-hidden="true"></i>جست‌وجو
+      </button>
+    </div>
+  </form>
 </section>
 
 {% if results_page is not None %}

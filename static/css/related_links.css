@@ -15,8 +15,8 @@
 
 /* Keep the directory search close to the artwork. */
 .related-links-page--directory {
-  margin-top: 1.5rem;
-  padding-top: 1rem;
+  margin-top: .5rem;
+  padding-top: .75rem;
   padding-bottom: 1.5rem;
 }
 
@@ -27,7 +27,7 @@
   }
 
   .related-links-page--directory {
-    margin-top: 1rem;
+    margin-top: .35rem;
   }
 }
 
