@@ -1,0 +1,8 @@
+{% extends "emails/base_email_content.html" %}
+{% block email_title %}{{ notice_title }}{% endblock %}
+{% block header_title %}{{ notice_title }}{% endblock %}
+{% block email_content %}
+<p>{{ notice_message }}</p>
+<p>این پیام براساس تنظیمات رویدادهای شما در پیوند ارسال شده است.</p>
+<p><a href="{{ preferences_url }}">مدیریت یا خاموش کردن اعلان‌های رویدادها</a></p>
+{% endblock %}

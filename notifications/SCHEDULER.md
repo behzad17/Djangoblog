@@ -100,3 +100,15 @@ The digest **new Pro ads** count uses `Ad.updated_on`, not a dedicated upgrade t
 - Add `pro_upgraded_at` on `Ad`, set when `plan` changes from `free` to `pro` (admin action or automated flow).
 - Switch weekly digest `new_pro_ads` query to `pro_upgraded_at` in range.
 - Comment notifications (`comment_notifications` preference) — UI and dispatchers.
+
+### 3. My Events (daily: reminders + Thursday personalized recommendations)
+
+Run **daily** at 07:00 UTC (08:00/09:00 Swedish local time):
+```bash
+python manage.py send_event_notifications
+```
+Add a separate daily job in the existing Heroku Scheduler for `djangoblog17` after deployment. The command checks the Stockholm date, sends tomorrow's reminders for saved exact session starts (legacy events: first date only), and sends personalized Saturday/Sunday recommendations on Thursdays. Both preferences are **off by default** for every account and can be changed at `/my-events/`. The notifications appear in the site's notification bell. A separate opt-in (also off by default) sends the same messages by email only to a verified account email address. No push notifications are sent. The command skips duplicates and has a dry-run:
+```bash
+heroku run python manage.py send_event_notifications --dry-run -a djangoblog17
+```
+Optional `--user-id=123` scopes both live and dry-run to one account. No notification is sent for no matching weekend events. The page itself works even before this scheduler is configured.

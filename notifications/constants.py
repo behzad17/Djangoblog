@@ -10,6 +10,8 @@ class NotificationType(models.TextChoices):
     AD_FAVORITED = 'ad_favorited', 'Ad favorited'
     COMMUNITY_REPLY = 'community_reply', 'Community reply'
     WEEKLY_DIGEST = 'weekly_digest', 'Weekly digest'
+    EVENT_REMINDER = 'event_reminder', 'Event reminder'
+    EVENT_WEEKEND = 'event_weekend', 'Personal weekend events'
 
 
 # In-app copy used by NotificationService callers in later phases.

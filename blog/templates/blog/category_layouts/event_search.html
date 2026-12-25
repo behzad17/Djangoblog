@@ -1,6 +1,7 @@
 <div class="container mt-4">
   <div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
     <a class="btn btn-primary" href="{% url 'create_post' %}">انتشار رویداد</a>
+    <a class="btn btn-outline-primary" href="{% url 'my_events' %}">رویدادهای من</a>
     <a class="btn {% if not event_filters.view %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?{{ event_base_query }}" {% if not event_filters.view %}aria-current="page"{% endif %}>فهرست رویدادها</a>
     <a class="btn {% if event_filters.view %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?{% if event_base_query %}{{ event_base_query }}&amp;{% endif %}view=calendar" {% if event_filters.view %}aria-current="page"{% endif %}>تقویم ماهانه</a>
   </div>

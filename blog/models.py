@@ -521,3 +521,17 @@ class PostViewCount(models.Model):
     
     def __str__(self):
         return f"{self.post.title}: {self.total_views} views"
+
+
+class EventPreference(models.Model):
+    """Private event interests, with explicit opt-in to event notifications."""
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="event_preferences")
+    cities = models.JSONField(default=list, blank=True)
+    types = models.JSONField(default=list, blank=True)
+    reminders_enabled = models.BooleanField(default=False)
+    weekend_digest_enabled = models.BooleanField(default=False)
+    emails_enabled = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Event preferences for {self.user_id}"

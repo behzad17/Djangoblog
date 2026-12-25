@@ -1,0 +1,16 @@
+{% load event_display tz %}
+<article class="border-bottom py-3">
+  <h3 class="h6"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a></h3>
+  <p class="mb-2 small"><bdi>{{ event|event_card_city }}</bdi> · <bdi>{{ event.event_start_date|date:"Y-m-d" }}{% if event.event_end_date and event.event_end_date != event.event_start_date %} – {{ event.event_end_date|date:"Y-m-d" }}{% endif %}</bdi>
+    {% if event.event_cost %} · {{ event.get_event_cost_display }}{% endif %}
+  </p>
+  {% with start=event|next_event_time %}{% if start %}<p class="small">نوبت بعدی: <bdi>{{ start|timezone:"Europe/Stockholm"|date:"Y-m-d H:i" }}</bdi></p>{% endif %}{% endwith %}
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-sm btn-outline-primary" href="{{ event.get_absolute_url }}">جزئیات</a>
+    <a class="btn btn-sm btn-outline-primary" href="{% url 'event_calendar' event.pk %}">تقویم</a>
+    <form method="post" action="{% url 'set_event_saved' event.pk %}">{% csrf_token %}
+      {% if already_saved %}<button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="remove">حذف از ذخیره‌شده‌ها</button>
+      {% else %}<button class="btn btn-sm btn-primary" type="submit" name="action" value="save">ذخیره رویداد</button>{% endif %}
+    </form>
+  </div>
+</article>

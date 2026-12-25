@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load event_display tz %}
+{% block title %}رویدادهای من | Peyvand{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <header class="mb-4">
+    <h1 class="h2">رویدادهای من</h1>
+    <p>برنامه‌های ذخیره‌شده و پیشنهادهای آخر هفته بر اساس شهرها و علایق شما.</p>
+    <a class="btn btn-outline-primary" href="{% url 'category_posts' 'events-announcements' %}">همه رویدادها</a>
+    <a class="btn btn-outline-primary" href="#event-preferences">تنظیم علایق و اعلان‌ها</a>
+  </header>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <section class="card mb-4"><div class="card-body">
+        <h2 class="h4">رویدادهای ذخیره‌شده</h2>
+        {% for event in saved_upcoming %}
+          {% include 'blog/includes/my_event_row.html' with event=event already_saved=True %}
+        {% empty %}
+          <p>هنوز رویداد پیش رویی ذخیره نکرده‌اید. با دکمه ذخیره در صفحه رویداد، آن را به این فهرست اضافه کنید.</p>
+        {% endfor %}
+      </div></section>
+      <section class="card mb-4" id="weekend"><div class="card-body">
+        <h2 class="h4">پیشنهادهای آخر هفته شما</h2>
+        <p><bdi>{{ weekend_start|date:"Y-m-d" }} – {{ weekend_end|date:"Y-m-d" }}</bdi></p>
+        {% for event in weekend_events %}
+          {% if event.pk in saved_ids %}
+            {% include 'blog/includes/my_event_row.html' with event=event already_saved=True %}
+          {% else %}
+            {% include 'blog/includes/my_event_row.html' with event=event already_saved=False %}
+          {% endif %}
+        {% empty %}<p>برای این بازه و علایق شما برنامه‌ای ثبت نشده است. می‌توانید تنظیمات یا شهر خود را تغییر دهید.</p>{% endfor %}
+      </div></section>
+      {% if saved_archived %}
+      <details class="card mb-4"><summary class="card-body h5 mb-0">رویدادهای گذشتهٔ ذخیره‌شده</summary><div class="card-body">
+        {% for event in saved_archived %}{% include 'blog/includes/my_event_row.html' with event=event already_saved=True %}{% endfor %}
+      </div></details>
+      {% endif %}
+    </div>
+    <div class="col-lg-4">
+      <section class="card" id="event-preferences"><div class="card-body">
+        <h2 class="h4">علایق و اعلان‌ها</h2>
+        <p class="small text-muted">اگر هیچ شهر یا موضوعی انتخاب نکنید، همه شهرها یا موضوع‌ها نمایش داده می‌شوند. انتخاب‌ها خصوصی هستند.</p>
+        <form method="post">
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          <fieldset class="mb-3"><legend class="h6">{{ form.cities.label }}</legend>
+            {{ form.cities.errors }}
+            <div class="row row-cols-2 g-2">
+            {% for choice in form.cities %}<div class="col">{{ choice.tag }} <label for="{{ choice.id_for_label }}"><bdi>{{ choice.choice_label }}</bdi></label></div>{% empty %}<p>هنوز شهری ثبت نشده است.</p>{% endfor %}
+            </div>
+          </fieldset>
+          <fieldset class="mb-3"><legend class="h6">{{ form.types.label }}</legend>
+            {{ form.types.errors }}
+            {% for choice in form.types %}<div class="mb-2">{{ choice.tag }} <label for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label></div>{% endfor %}
+          </fieldset>
+          <fieldset class="mb-3"><legend class="h6">اعلان‌های پیوند (اختیاری)</legend>
+            <p class="small text-muted">اعلان‌ها در زنگ اعلان‌های پیوند نمایش داده می‌شوند. اگر ایمیل تأییدشده داشته باشید، می‌توانید نسخه ایمیلی را هم فعال کنید. هر زمان می‌توانید اعلان‌ها را خاموش کنید.</p>
+            <div class="mb-2">{{ form.reminders_enabled }} <label for="{{ form.reminders_enabled.id_for_label }}">{{ form.reminders_enabled.label }}</label></div>
+            <div class="mb-2">{{ form.weekend_digest_enabled }} <label for="{{ form.weekend_digest_enabled.id_for_label }}">{{ form.weekend_digest_enabled.label }}</label></div>
+            <div class="mb-2">{{ form.emails_enabled }} <label for="{{ form.emails_enabled.id_for_label }}">{{ form.emails_enabled.label }}</label></div>
+          </fieldset>
+          <button type="submit" class="btn btn-primary w-100">ذخیره تنظیمات</button>
+        </form>
+      </div></section>
+    </div>
+  </div>
+</div>
+{% endblock %}
