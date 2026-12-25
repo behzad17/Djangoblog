@@ -119,3 +119,18 @@ class EventDiscoveryTests(TestCase):
         selected = self.client.get(reverse("event_calendar", args=[post.pk]), {"session": 1})
         self.assertEqual(selected.content.decode().count("BEGIN:VEVENT"), 1)
         self.assertIn("DTSTART:20270109T110000Z", selected.content.decode())
+
+    def test_cost_is_only_in_details_not_event_cards(self):
+        self.event.event_cost = "paid"
+        self.event.event_price = "۱۹۵ تا ۷۱۰ کرون"
+        self.event.save()
+        # Cost filtering remains available, but the cards contain no cost badge.
+        response = self.client.get(self.list_url, {"cost": "paid"})
+        self.assertEqual(list(response.context["post_list"]), [self.event])
+        html = response.content.decode()
+        cards = html.split('<div class="event-card-row mb-4">', 1)[1]
+        self.assertNotIn("۱۹۵ تا ۷۱۰ کرون", cards)
+        self.assertNotIn(">پولی</span>", cards)
+        self.assertNotIn(">رایگان</span>", cards)
+        self.assertContains(response, "کودک و خانواده")
+        self.assertContains(self.client.get(self.event.get_absolute_url()), "۱۹۵ تا ۷۱۰ کرون")
