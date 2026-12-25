@@ -1,68 +1,107 @@
-<div class="container mt-4">
-  <div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
-    <a class="btn btn-primary" href="{% url 'create_post' %}">انتشار رویداد</a>
-    <a class="btn btn-outline-primary" href="{% url 'my_events' %}">رویدادهای من</a>
-    <a class="btn {% if not event_filters.view %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?{{ event_base_query }}" {% if not event_filters.view %}aria-current="page"{% endif %}>فهرست رویدادها</a>
-    <a class="btn {% if event_filters.view %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?{% if event_base_query %}{{ event_base_query }}&amp;{% endif %}view=calendar" {% if event_filters.view %}aria-current="page"{% endif %}>تقویم ماهانه</a>
-  </div>
-  <div class="card mb-4 shadow-sm">
-    <div class="card-body">
-      <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="فیلترهای سریع">
-        {% for quick in event_quick_filters %}<a class="btn {% if quick.active %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?{{ quick.query }}" {% if quick.active %}aria-current="true"{% endif %}>{{ quick.label }}</a>{% endfor %}
-      </nav>
-      <form method="get" role="search" aria-label="جست‌وجوی رویدادها">
-        {% if event_filters.view %}<input type="hidden" name="view" value="calendar"><input type="hidden" name="month" value="{{ event_filters.month }}">{% endif %}
-        <div class="row g-3 align-items-end">
-          <div class="col-md-6 col-lg-3">
-            <label for="event-city" class="form-label">شهر</label>
-            <select name="city" id="event-city" class="form-select" dir="auto">
-              <option value="">همهٔ شهرها</option>
-              {% for key, label in event_cities %}
-              <option value="{{ key }}"{% if event_filters.city == key %} selected{% endif %}>{{ label }}</option>
-              {% endfor %}
-            </select>
-          </div>
-          {% if not event_filters.view %}
-          <div class="col-md-6 col-lg-3">
-            <label for="event-when" class="form-label">زمان</label>
-            <select name="when" id="event-when" class="form-select">
-              <option value="">رویدادهای پیش رو</option>
-              <option value="today"{% if event_filters.when == 'today' %} selected{% endif %}>امروز</option>
-              <option value="tomorrow"{% if event_filters.when == 'tomorrow' %} selected{% endif %}>فردا</option>
-              <option value="weekend"{% if event_filters.when == 'weekend' %} selected{% endif %}>این آخر هفته</option>
-              <option value="week"{% if event_filters.when == 'week' %} selected{% endif %}>این هفته</option>
-              <option value="month"{% if event_filters.when == 'month' %} selected{% endif %}>این ماه</option>
-              <option value="archive"{% if event_filters.when == 'archive' %} selected{% endif %}>آرشیو</option>
-            </select>
-          </div>
-          {% endif %}
-          <div class="col-md-6 col-lg-3">
-            <label for="event-type" class="form-label">نوع برنامه</label>
-            <select name="type" id="event-type" class="form-select">
-              <option value="">همه برنامه‌ها</option>
-              {% for key,label in event_types %}{% if key %}<option value="{{ key }}"{% if key == event_filters.type %} selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}
-            </select>
-          </div>
-          <div class="col-md-6 col-lg-3">
-            <label for="event-language" class="form-label">زبان</label>
-            <select name="language" id="event-language" class="form-select">
-              <option value="">همه زبان‌ها</option>
-              {% for key,label in event_languages %}{% if key %}<option value="{{ key }}"{% if key == event_filters.language %} selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}
-            </select>
-          </div>
-          <div class="col-md-6 col-lg-3">
-            <label for="event-cost" class="form-label">هزینه</label>
-            <select name="cost" id="event-cost" class="form-select">
-              <option value="">همه هزینه‌ها</option>
-              {% for key,label in event_costs %}{% if key %}<option value="{{ key }}"{% if key == event_filters.cost %} selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}
-            </select>
-          </div>
-          <div class="col-md-6 col-lg-3">
-            <button type="submit" class="btn btn-primary w-100">جست‌وجو</button>
-          </div>
+<section class="container event-discovery" aria-labelledby="event-discovery-title">
+  <div class="event-discovery-panel">
+    <header class="event-discovery-header">
+      <div class="event-discovery-intro">
+        <span class="event-discovery-symbol" aria-hidden="true"><i class="fas fa-calendar-alt"></i></span>
+        <div>
+          <h2 id="event-discovery-title">رویداد دلخواه خود را پیدا کنید</h2>
+          <p>برای اوقات فراغت، بر اساس شهر، زمان و علاقه‌مندی‌های خود برنامه‌ریزی کنید.</p>
         </div>
-        {% if event_base_query or event_filters.when %}<a class="btn btn-outline-secondary mt-3" href="{% url 'category_posts' category.slug %}{% if event_filters.view %}?view=calendar&amp;month={{ event_filters.month }}{% endif %}">پاک کردن فیلترها</a>{% endif %}
-      </form>
+      </div>
+      <nav class="event-discovery-actions" aria-label="مدیریت رویدادها">
+        <a class="event-tool-button event-tool-secondary" href="{% url 'my_events' %}">
+          <i class="far fa-bookmark" aria-hidden="true"></i> رویدادهای من
+        </a>
+        <a class="event-tool-button event-tool-primary" href="{% url 'create_post' %}">
+          <i class="fas fa-plus" aria-hidden="true"></i> انتشار رویداد
+        </a>
+      </nav>
+    </header>
+
+    <div class="event-discovery-tools">
+      <nav class="event-quick-nav" aria-label="فیلترهای سریع">
+        <span class="event-quick-label">دسترسی سریع</span>
+        <div class="event-quick-chips">
+          {% for quick in event_quick_filters %}
+          <a class="event-chip{% if quick.active %} is-active{% endif %}" href="?{{ quick.query }}" {% if quick.active %}aria-current="true"{% endif %}>
+            {% if quick.active %}<i class="fas fa-check" aria-hidden="true"></i>
+            {% elif quick.label == 'امروز' %}<i class="far fa-calendar" aria-hidden="true"></i>
+            {% elif quick.label == 'فردا' %}<i class="fas fa-calendar-day" aria-hidden="true"></i>
+            {% elif quick.label == 'این آخر هفته' %}<i class="fas fa-calendar-week" aria-hidden="true"></i>
+            {% elif quick.label == 'رایگان' %}<i class="fas fa-ticket-alt" aria-hidden="true"></i>
+            {% elif quick.label == 'کودک و خانواده' %}<i class="fas fa-users" aria-hidden="true"></i>
+            {% elif quick.label == 'فارسی‌زبان' %}<i class="fas fa-language" aria-hidden="true"></i>{% endif %}
+            {{ quick.label }}
+          </a>
+          {% endfor %}
+        </div>
+      </nav>
+      <nav class="event-view-switch" aria-label="نحوه نمایش رویدادها">
+        <a class="event-view-tab{% if not event_filters.view %} is-active{% endif %}" href="?{{ event_base_query }}" {% if not event_filters.view %}aria-current="page"{% endif %}>
+          <i class="fas fa-list-ul" aria-hidden="true"></i> فهرست رویدادها
+        </a>
+        <a class="event-view-tab{% if event_filters.view %} is-active{% endif %}" href="?{% if event_base_query %}{{ event_base_query }}&amp;{% endif %}view=calendar" {% if event_filters.view %}aria-current="page"{% endif %}>
+          <i class="far fa-calendar-alt" aria-hidden="true"></i> تقویم ماهانه
+        </a>
+      </nav>
     </div>
+
+    <form class="event-filter-form" method="get" role="search" aria-label="جست‌وجوی رویدادها">
+      {% if event_filters.view %}<input type="hidden" name="view" value="calendar"><input type="hidden" name="month" value="{{ event_filters.month }}">{% endif %}
+      <div class="event-filter-grid{% if event_filters.view %} is-calendar{% endif %}">
+        <div class="event-filter-field">
+          <label for="event-city"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> شهر</label>
+          <select name="city" id="event-city" class="form-select" dir="auto">
+            <option value="">همهٔ شهرها</option>
+            {% for key, label in event_cities %}
+            <option value="{{ key }}"{% if event_filters.city == key %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% if not event_filters.view %}
+        <div class="event-filter-field">
+          <label for="event-when"><i class="far fa-clock" aria-hidden="true"></i> زمان</label>
+          <select name="when" id="event-when" class="form-select">
+            <option value="">رویدادهای پیش رو</option>
+            <option value="today"{% if event_filters.when == 'today' %} selected{% endif %}>امروز</option>
+            <option value="tomorrow"{% if event_filters.when == 'tomorrow' %} selected{% endif %}>فردا</option>
+            <option value="weekend"{% if event_filters.when == 'weekend' %} selected{% endif %}>این آخر هفته</option>
+            <option value="week"{% if event_filters.when == 'week' %} selected{% endif %}>این هفته</option>
+            <option value="month"{% if event_filters.when == 'month' %} selected{% endif %}>این ماه</option>
+            <option value="archive"{% if event_filters.when == 'archive' %} selected{% endif %}>آرشیو</option>
+          </select>
+        </div>
+        {% endif %}
+        <div class="event-filter-field">
+          <label for="event-type"><i class="fas fa-shapes" aria-hidden="true"></i> نوع برنامه</label>
+          <select name="type" id="event-type" class="form-select">
+            <option value="">همه برنامه‌ها</option>
+            {% for key,label in event_types %}{% if key %}<option value="{{ key }}"{% if key == event_filters.type %} selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}
+          </select>
+        </div>
+        <div class="event-filter-field">
+          <label for="event-language"><i class="fas fa-globe" aria-hidden="true"></i> زبان</label>
+          <select name="language" id="event-language" class="form-select">
+            <option value="">همه زبان‌ها</option>
+            {% for key,label in event_languages %}{% if key %}<option value="{{ key }}"{% if key == event_filters.language %} selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}
+          </select>
+        </div>
+        <div class="event-filter-field">
+          <label for="event-cost"><i class="fas fa-ticket-alt" aria-hidden="true"></i> هزینه</label>
+          <select name="cost" id="event-cost" class="form-select">
+            <option value="">همه هزینه‌ها</option>
+            {% for key,label in event_costs %}{% if key %}<option value="{{ key }}"{% if key == event_filters.cost %} selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="event-tool-button event-tool-primary event-search-submit">
+          <i class="fas fa-search" aria-hidden="true"></i> جست‌وجو
+        </button>
+      </div>
+      {% if event_base_query or event_filters.when %}
+        <a class="event-reset-link" href="{% url 'category_posts' category.slug %}{% if event_filters.view %}?view=calendar&amp;month={{ event_filters.month }}{% endif %}">
+          <i class="fas fa-times" aria-hidden="true"></i> پاک کردن فیلترها
+        </a>
+      {% endif %}
+    </form>
   </div>
-</div>
+</section>
