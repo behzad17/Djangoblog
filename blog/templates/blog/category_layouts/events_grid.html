@@ -1,5 +1,5 @@
 <!-- Events Grid Layout - One Event Per Row, Centered -->
-{% load static event_display %}
+{% load static event_display tz %}
 <div class="container">
   <div class="row justify-content-center">
     <div class="col-lg-8 col-md-12">
@@ -48,6 +48,14 @@
                 <h2 class="event-card-title">{{ post.title }}</h2>
                 {% endif %}
 
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                  {% if post.event_type %}<span class="badge bg-primary">{{ post.get_event_type_display }}</span>{% endif %}
+                  {% if post.event_language %}<span class="badge bg-secondary">{{ post.get_event_language_display }}</span>{% endif %}
+                  {% if post.event_cost %}<span class="badge {% if post.event_cost == 'free' %}bg-success{% else %}bg-secondary{% endif %}">{{ post.get_event_cost_display }}{% if post.event_price %} · {{ post.event_price }}{% endif %}</span>{% endif %}
+                </div>
+                {% with next_time=post|next_event_time %}
+                {% if next_time %}<p class="small mb-1">نوبت بعدی: <bdi>{{ next_time|timezone:"Europe/Stockholm"|date:"Y-m-d H:i" }}</bdi></p>{% endif %}
+                {% endwith %}
                 <p class="event-card-description">
                   {% if post.excerpt %}
                     {{ post.excerpt|striptags|truncatewords:20 }}

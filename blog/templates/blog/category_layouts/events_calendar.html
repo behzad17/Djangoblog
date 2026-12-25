@@ -1,0 +1,27 @@
+<div class="container mb-5 event-calendar">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <a class="btn btn-outline-primary" href="?{% if event_base_query %}{{ event_base_query }}&amp;{% endif %}view=calendar&amp;month={{ calendar_previous }}">ماه قبل</a>
+    <h2 class="h4 mb-0" dir="ltr">{{ event_filters.month }}</h2>
+    <a class="btn btn-outline-primary" href="?{% if event_base_query %}{{ event_base_query }}&amp;{% endif %}view=calendar&amp;month={{ calendar_next }}">ماه بعد</a>
+  </div>
+  <p class="text-muted">تاریخ‌ها میلادی و به وقت سوئد هستند. در رویدادهای قدیمی، بازه ثبت‌شده لزوماً به معنای برگزاری در تمام روزها نیست.</p>
+  <div class="row row-cols-1 row-cols-md-7 g-2">
+    {% for day in "1234567" %}<div class="col d-none d-md-block text-center fw-bold">{% cycle "دوشنبه" "سه‌شنبه" "چهارشنبه" "پنجشنبه" "جمعه" "شنبه" "یکشنبه" %}</div>{% endfor %}
+    {% for week in calendar_weeks %}
+      {% for day in week %}
+      {% if day.in_month %}
+      <div class="col">
+        <section class="card h-100 {% if day.today %}border-primary border-2{% endif %}">
+          <div class="card-body p-2">
+            <h3 class="h6"><time datetime="{{ day.date|date:'Y-m-d' }}">{{ day.date|date:'j' }}</time> <span class="d-md-none" lang="en">{{ day.date|date:'D' }}</span>{% if day.today %} <span class="badge bg-primary">امروز</span>{% endif %}</h3>
+            {% for entry in day.entries %}
+              <a class="d-block mb-2 text-break" href="{{ entry.post.get_absolute_url }}">{% if entry.times %}<bdi class="d-block small">{{ entry.times|join:"، " }}</bdi>{% endif %}{{ entry.post.title }}</a>
+            {% empty %}<span class="small text-muted">بدون رویداد</span>{% endfor %}
+          </div>
+        </section>
+      </div>
+      {% else %}<div class="col d-none d-md-block" aria-hidden="true"></div>{% endif %}
+      {% endfor %}
+    {% endfor %}
+  </div>
+</div>

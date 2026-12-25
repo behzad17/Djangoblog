@@ -50,7 +50,7 @@
 
 {% if category.slug == 'events-announcements' %}
   {% include 'blog/category_layouts/event_search.html' %}
-  {% include 'blog/category_layouts/events_grid.html' %}
+  {% if calendar_weeks %}{% include 'blog/category_layouts/events_calendar.html' %}{% else %}{% include 'blog/category_layouts/events_grid.html' %}{% endif %}
 {% else %}
 <!-- Post Category Navigation -->
 <div class="container-fluid mt-3 mb-4">
@@ -75,7 +75,9 @@
 {% endblock %}
 
 {% block extras %}
-{% if category.slug != 'events-announcements' %}
+{% if category.slug == 'events-announcements' %}
+<link rel="stylesheet" href="{% static 'css/event-calendar.css' %}">
+{% else %}
 <script src="{% static 'js/category-carousel.js' %}" defer></script>
 {% endif %}
 {% endblock %}

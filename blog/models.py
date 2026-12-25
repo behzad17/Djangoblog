@@ -2,6 +2,8 @@ from django.db import models
 from django.contrib.auth.models import User
 from cloudinary.models import CloudinaryField
 from django.utils import timezone
+from .event_schedule import EVENT_TYPES, EVENT_LANGUAGES, EVENT_COSTS, validate_sessions, sessions_for
+from django.core.exceptions import ValidationError
 
 
 # Create your models here.
@@ -160,6 +162,12 @@ class Post(models.Model):
         blank=True,
         help_text="Optional location for Events category posts (city, venue, or online)."
     )
+    event_type = models.CharField(max_length=20, choices=EVENT_TYPES, blank=True, default="")
+    event_language = models.CharField(max_length=20, choices=EVENT_LANGUAGES, blank=True, default="")
+    event_cost = models.CharField(max_length=10, choices=EVENT_COSTS, blank=True, default="")
+    event_price = models.CharField(max_length=120, blank=True, default="")
+    event_sessions = models.JSONField(default=list, blank=True, validators=[validate_sessions],
+        help_text="Exact sessions in Swedish local time; optional for legacy events.")
     # Optional extra images (used primarily for photo-gallery category)
     extra_image_1 = CloudinaryField('image', blank=True, null=True)
     extra_image_2 = CloudinaryField('image', blank=True, null=True)
@@ -190,6 +198,16 @@ class Post(models.Model):
     def __str__(self):
         """Returns a string representation of the post."""
         return self.title
+
+    def clean(self):
+        super().clean()
+        if self.event_sessions:
+            validate_sessions(self.event_sessions)
+            if not self.event_start_date or not self.event_end_date:
+                raise ValidationError({"event_sessions": "بازه کلی شروع و پایان را وارد کنید."})
+            if any(start.date() < self.event_start_date or end.date() > self.event_end_date
+                   for start, end in sessions_for(self)):
+                raise ValidationError({"event_sessions": "تمام نوبت‌ها باید در بازه تاریخ شروع و پایان باشند."})
     
     def save(self, *args, **kwargs):
         """

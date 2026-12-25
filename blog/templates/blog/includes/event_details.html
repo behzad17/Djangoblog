@@ -1,0 +1,27 @@
+{% load event_display tz %}
+<section class="card mb-4 border-primary" aria-label="اطلاعات رویداد">
+  <div class="card-body">
+    <h2 class="h5">اطلاعات رویداد</h2>
+    <dl class="row mb-3">
+      {% if post.event_type %}<dt class="col-sm-4">نوع</dt><dd class="col-sm-8">{{ post.get_event_type_display }}</dd>{% endif %}
+      {% if post.event_language %}<dt class="col-sm-4">زبان</dt><dd class="col-sm-8">{{ post.get_event_language_display }}</dd>{% endif %}
+      <dt class="col-sm-4">هزینه</dt><dd class="col-sm-8">{{ post.get_event_cost_display }}{% if post.event_price %} · {{ post.event_price }}{% endif %}</dd>
+      {% if post.event_start_date %}<dt class="col-sm-4">بازه تاریخ</dt><dd class="col-sm-8"><bdi>{{ post.event_start_date|date:"Y-m-d" }}{% if post.event_end_date and post.event_end_date != post.event_start_date %} – {{ post.event_end_date|date:"Y-m-d" }}{% endif %}</bdi></dd>{% endif %}
+      {% with city=post|event_card_city %}{% if city %}<dt class="col-sm-4">شهر محل برگزاری</dt><dd class="col-sm-8"><bdi>{{ city }}</bdi></dd>{% endif %}{% endwith %}
+      {% if post.event_location %}<dt class="col-sm-4">آدرس محل برگزاری</dt><dd class="col-sm-8"><bdi>{{ post.event_location }}</bdi></dd>{% endif %}
+    </dl>
+    {% with sessions=post|event_times %}
+      {% if sessions %}
+        <h3 class="h6">نوبت‌های برگزاری (به وقت سوئد)</h3>
+        <ul>{% for start,end in sessions %}<li><bdi>{{ start|timezone:"Europe/Stockholm"|date:"Y-m-d H:i" }} – {{ end|timezone:"Europe/Stockholm"|date:"Y-m-d H:i" }}</bdi> <a class="small" href="{% url 'event_calendar' post.pk %}?session={{ forloop.counter0 }}">افزودن همین نوبت به تقویم</a></li>{% endfor %}</ul>
+      {% elif post.event_start_date %}
+        <p class="small text-muted">زمان دقیق یا نوبت‌ها در توضیحات رویداد؛ فایل تقویم فقط بازه تاریخ ثبت‌شده را شامل می‌شود.</p>
+      {% endif %}
+    {% endwith %}
+    <div class="d-flex flex-wrap gap-2">
+      {% if post.event_start_date %}<a class="btn btn-outline-primary" href="{% url 'event_calendar' post.pk %}">افزودن به تقویم شخصی (.ics)</a>{% endif %}
+      {% with map_query=post|event_map_query %}{% if map_query %}<a class="btn btn-outline-primary" href="https://www.google.com/maps/dir/?api=1&amp;destination={{ map_query|urlencode }}" rel="noopener noreferrer" target="_blank">مسیریابی</a>{% endif %}{% endwith %}
+      {% if post.external_url and post.url_approved %}<a class="btn btn-primary" href="{{ post.external_url }}" rel="noopener noreferrer" target="_blank">اطلاعات، ثبت‌نام یا بلیت</a>{% endif %}
+    </div>
+  </div>
+</section>

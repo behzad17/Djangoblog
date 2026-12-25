@@ -2,15 +2,103 @@
   (() => {
     const category = document.getElementById("id_category");
     const fields = document.getElementById("event-fields-container");
+    if (!category || !fields) return;
     const dates = fields.querySelectorAll('input[type="date"]');
-
     function toggleEventFields() {
       const isEvent = category.selectedOptions[0]?.hasAttribute("data-event-category") ?? false;
       fields.hidden = !isEvent;
       dates.forEach((date) => { date.required = isEvent; });
+      fields.querySelectorAll("input, select, textarea").forEach(control => { control.disabled = !isEvent; });
     }
-
     category.addEventListener("change", toggleEventFields);
     toggleEventFields();
+
+    // Progressive enhancement: the original textarea is still usable without JS
+    // and when an invalid submitted value needs to be corrected.
+    const textarea = document.getElementById("id_event_sessions");
+    if (!textarea) return;
+    const lines = textarea.value.trim().split("\n").filter(line => line.trim());
+    const pattern = /^(\d{4}-\d{2}-\d{2} \d{2}:\d{2})\s*\|\s*(\d{4}-\d{2}-\d{2} \d{2}:\d{2})$/;
+    if (lines.some(line => !pattern.test(line.trim()))) return;
+    const editor = document.createElement("fieldset");
+    editor.className = "border rounded p-3 mb-3";
+    const legend = document.createElement("legend");
+    legend.className = "h6";
+    legend.textContent = "نوبت‌های دقیق (اختیاری)";
+    editor.append(legend);
+    const help = document.createElement("p");
+    help.className = "small text-muted";
+    help.textContent = "برای هر نوبت، تاریخ و ساعت شروع و پایان را به وقت سوئد وارد کنید. بازه کلی بالا باید همه نوبت‌ها را پوشش دهد.";
+    editor.append(help);
+    const rows = document.createElement("div");
+    editor.append(rows);
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "btn btn-outline-primary";
+    add.textContent = "افزودن نوبت";
+    editor.append(add);
+    let nextId = 0;
+    function sync() {
+      textarea.value = Array.from(rows.children).map(row => {
+        const [start, end] = row.querySelectorAll("input");
+        if (!start.value && !end.value) return "";
+        return start.value.replace("T", " ") + " | " + end.value.replace("T", " ");
+      }).filter(Boolean).join("\n");
+      add.disabled = rows.children.length >= 60;
+    }
+    function addRow(start = "", end = "", focus = false) {
+      if (rows.children.length >= 60) return;
+      const row = document.createElement("div");
+      row.className = "row g-2 align-items-end mb-3";
+      const id = nextId++;
+      for (const [kind, label, value] of [["start", "شروع نوبت", start], ["end", "پایان نوبت", end]]) {
+        const column = document.createElement("div");
+        column.className = "col-12 col-md";
+        const input = document.createElement("input");
+        input.type = "datetime-local";
+        input.id = "event-session-" + id + "-" + kind;
+        input.value = value.replace(" ", "T");
+        input.className = "form-control";
+        const text = document.createElement("label");
+        text.htmlFor = input.id;
+        text.className = "form-label";
+        text.textContent = label;
+        input.addEventListener("input", sync);
+        column.append(text, input);
+        row.append(column);
+      }
+      const col = document.createElement("div");
+      col.className = "col-auto";
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "btn btn-outline-secondary";
+      remove.textContent = "حذف نوبت";
+      remove.addEventListener("click", () => { row.remove(); sync(); add.focus(); });
+      col.append(remove);
+      row.append(col);
+      rows.append(row);
+      sync();
+      if (focus) row.querySelector("input").focus();
+    }
+    const wrapper = textarea.closest("#div_id_event_sessions");
+    if (!wrapper) return;
+    wrapper.after(editor);
+    // Keep textarea enabled for submission but hide the redundant editor.
+    wrapper.hidden = true;
+    const errors = wrapper.querySelector(".invalid-feedback");
+    if (errors) {
+      const alert = document.createElement("p");
+      alert.className = "text-danger";
+      alert.setAttribute("role", "alert");
+      alert.textContent = errors.textContent;
+      editor.prepend(alert);
+    }
+    lines.forEach(line => {
+      const match = pattern.exec(line.trim());
+      addRow(match[1], match[2]);
+    });
+    add.addEventListener("click", () => addRow("", "", true));
+    textarea.form?.addEventListener("submit", sync);
+    sync();
   })();
 </script>

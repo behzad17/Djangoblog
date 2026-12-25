@@ -17,7 +17,8 @@ from urllib.parse import urlencode
 
 from .models import Post, Comment, Favorite, Category, Like
 from .forms import CommentForm, PostForm
-from .event_search import filter_events
+from .event_search import filter_events, monthly_calendar
+from .event_schedule import EVENT_TYPES, EVENT_LANGUAGES, EVENT_COSTS
 from related_links.selectors.related import get_related_links
 from related_links.models import UsefulLinkCategory
 from community.selectors.discussions import list_latest_discussions
@@ -815,7 +816,10 @@ def edit_post(request, slug):
             
             # Anti-abuse: If post is published/approved (status=1), set to Draft/Pending (status=0)
             # This requires re-approval by admin
-            original_status = Post.objects.get(pk=post.pk).status
+            original = Post.objects.get(pk=post.pk)
+            original_status = original.status
+            if post.external_url != original.external_url:
+                post.url_approved = False
             if original_status == 1:  # Published
                 post.status = 0  # Set to Draft/Pending Review
                 needs_review = True
@@ -982,6 +986,28 @@ def category_posts(request, category_slug):
     if category.slug == 'events-announcements':
         posts, event_filters, event_cities = filter_events(posts, request.GET)
     event_query = urlencode({key: value for key, value in event_filters.items() if value})
+    calendar_weeks = None
+    calendar_previous = calendar_next = ""
+    event_base = {k: v for k, v in event_filters.items() if v and k not in ('view', 'month', 'when')}
+    event_base_query = urlencode(event_base)
+    event_quick_filters = []
+    if event_filters:
+        quick = [("cost", "free", "رایگان"), ("type", "family", "کودک و خانواده"),
+                 ("language", "fa", "فارسی‌زبان")]
+        if not event_filters.get("view"):
+            quick[:0] = [("when", "today", "امروز"), ("when", "tomorrow", "فردا"),
+                         ("when", "weekend", "این آخر هفته")]
+        for key, value, label in quick:
+            active = event_filters.get(key) == value
+            params = {k: v for k, v in event_filters.items() if v}
+            if active:
+                params.pop(key, None)
+            else:
+                params[key] = value
+            event_quick_filters.append({"label": label, "active": active, "query": urlencode(params)})
+    if event_filters.get('view') == 'calendar':
+        calendar_weeks, calendar_previous, calendar_next = monthly_calendar(posts, event_filters['month'])
+
 
     # Pagination: 24 posts per page
     paginator = Paginator(posts, 24)
@@ -1003,6 +1029,10 @@ def category_posts(request, category_slug):
             'event_filters': event_filters,
             'event_cities': event_cities,
             'event_query': event_query,
+            'event_base_query': event_base_query, 'event_quick_filters': event_quick_filters,
+            'event_types': EVENT_TYPES, 'event_languages': EVENT_LANGUAGES, 'event_costs': EVENT_COSTS,
+            'calendar_weeks': calendar_weeks, 'calendar_previous': calendar_previous,
+            'calendar_next': calendar_next,
         }
     )
 
