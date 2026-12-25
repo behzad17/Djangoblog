@@ -55,6 +55,20 @@ class HousingDirectoryTests(TestCase):
         self.assertContains(search, "HomeQ")
         self.assertIn("housing", {link.category.slug for link in search.context["links"]})
 
+    def test_compact_search_panel_preserves_fields_selection_and_reset(self):
+        landing = self.client.get(self.url)
+        self.assertContains(landing, "css/components/directory-search-panel.css")
+        self.assertContains(landing, 'aria-labelledby="useful-link-search-heading"')
+        self.assertContains(landing, f'action="{self.url}"')
+        response = self.client.get(self.url, {"category": "housing", "q": "HomeQ"})
+        self.assertContains(response, "css/components/directory-search-panel.css")
+        self.assertContains(response, 'id="useful-link-q" type="search" name="q" value="HomeQ"')
+        self.assertContains(response, 'id="useful-link-category" name="category"')
+        self.assertContains(response, '<option value="housing" selected>')
+        self.assertContains(response, f'href="{self.url}?category=housing"')
+        self.assertContains(response, "پاک کردن جست‌وجو")
+        self.assertTrue(any("HomeQ" in link.title for link in response.context["links"]))
+
     def test_retired_category_redirects_to_housing(self):
         response = self.client.get(self.url, {"category": "public-figures"})
         self.assertRedirects(response, self.url + "?category=housing")

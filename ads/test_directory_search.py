@@ -24,6 +24,19 @@ class DirectorySearchTests(TestCase):
                city="Göteborg", plan="pro", is_active=True, is_approved=False),
         ])
 
+    def test_compact_search_panel_preserves_accessible_fields_and_action(self):
+        url = reverse("ads:ads_home")
+        response = self.client.get(url, {"q": "نظافت", "city": "Göteborg"})
+        self.assertContains(response, "css/components/directory-search-panel.css")
+        self.assertContains(response, 'aria-labelledby="directory-search-heading"')
+        self.assertContains(response, f'action="{url}"')
+        self.assertContains(response, 'id="directory-query" name="q"')
+        self.assertContains(response, 'id="directory-city" name="city"')
+        self.assertContains(response, 'list="directory-cities"')
+        self.assertContains(response, 'value="نظافت"')
+        self.assertContains(response, 'value="Göteborg"')
+        self.assertContains(response, "Fix Clean")
+
     def test_search_service_and_city_with_persian_spelling(self):
         response = self.client.get(reverse("ads:ads_home"), {"q": "نظافت", "city": "گوتنبرگ"})
         self.assertContains(response, "Fix Clean")
