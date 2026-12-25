@@ -3,36 +3,31 @@
   padding: 1rem 0.75rem; /* Restore horizontal padding so cards don't touch edges */
 }
 
-/* Hero — taller artwork reveal; title/nav anchor at top */
-.related-links-hero-section {
-  padding-top: 3rem;
-  padding-bottom: 5.5rem;
+/* Keep the entire skyline artwork visible without stretching or cropping. */
+.related-links-hero-section.hero-section--internal:not(.hero-section--homepage) {
+  aspect-ratio: 1920 / 700;
+  min-height: min-content;
+  background-size: 100% auto !important;
+  background-position: center top !important;
+  background-color: #9ebce8 !important;
+  padding: clamp(1.5rem, 3.55vw, 3rem) 0 1.5rem !important;
 }
 
-/* Directory landing — push category grid down with more air below subtitle */
+/* The artwork now includes its own lower breathing room. */
 .related-links-page--directory {
-  margin-top: 3.75rem; /* 60px */
-  padding-top: 1.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
   padding-bottom: 1.5rem;
 }
 
-@media (min-width: 768px) {
-  .related-links-hero-section {
-    padding-bottom: 6.25rem;
-  }
-
-  .related-links-page--directory {
-    margin-top: 4.375rem; /* 70px */
-  }
-}
-
 @media (max-width: 767.98px) {
-  .related-links-hero-section {
-    padding-bottom: 5rem;
+  .related-links-hero-section.hero-section--internal:not(.hero-section--homepage) {
+    aspect-ratio: 1080 / 700;
+    padding: 1rem 0 0.75rem !important;
   }
 
   .related-links-page--directory {
-    margin-top: 3.125rem; /* 50px */
+    margin-top: 1rem;
   }
 }
 
