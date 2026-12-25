@@ -73,6 +73,26 @@
   }
 }
 
+/* Keep the heading above the first event card on the RTL right edge. */
+@media (min-width: 992px) {
+  .homepage .upcoming-events-header {
+    direction: rtl;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .homepage .upcoming-events-title {
+    grid-column: 1;
+    justify-self: start;
+    text-align: start;
+  }
+
+  .homepage .upcoming-events-view-all {
+    grid-column: 2;
+    justify-self: end;
+    text-align: end;
+  }
+}
+
 @media (min-width: 1200px) {
   .homepage-main-grid {
     --hp-columns-gap: 0.85rem;
