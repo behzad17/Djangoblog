@@ -276,6 +276,9 @@
                   </a>
                 </li>
                 <li>
+                  <a class="dropdown-item" href="{% url 'my_events' %}"> <i class="fas fa-calendar-alt ms-2" aria-hidden="true"></i>رویدادهای من</a>
+                </li>
+                <li>
                   <a class="dropdown-item" href="{% url 'account_settings' %}">
                     <i class="fas fa-cog ms-2"></i>تنظیمات حساب کاربری
                   </a>
@@ -402,6 +405,11 @@
               >رویدادها</a
             >
           </li>
+          {% if user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'my_events' %}" data-bs-dismiss="offcanvas">رویدادهای من</a>
+          </li>
+          {% endif %}
           <li class="nav-item">
             <a
               class="nav-link {% if request.path|slice:':5' == '/ads/' %}active{% endif %}"

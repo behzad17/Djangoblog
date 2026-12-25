@@ -19,6 +19,7 @@
       {% endif %}
     {% endwith %}
     <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-primary" href="{% url 'my_events' %}">رویدادهای من</a>
       {% if post.event_start_date %}<a class="btn btn-outline-primary" href="{% url 'event_calendar' post.pk %}">افزودن به تقویم شخصی (.ics)</a>{% endif %}
       {% with map_query=post|event_map_query %}{% if map_query %}<a class="btn btn-outline-primary" href="https://www.google.com/maps/dir/?api=1&amp;destination={{ map_query|urlencode }}" rel="noopener noreferrer" target="_blank">مسیریابی</a>{% endif %}{% endwith %}
       {% if post.external_url and post.url_approved %}<a class="btn btn-primary" href="{{ post.external_url }}" rel="noopener noreferrer" target="_blank">اطلاعات، ثبت‌نام یا بلیت</a>{% endif %}

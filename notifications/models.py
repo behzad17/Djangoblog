@@ -93,6 +93,15 @@ class NotificationPreference(models.Model):
             return self.ad_emails
         if notification_type == NotificationType.WEEKLY_DIGEST:
             return self.weekly_digest
+        if notification_type in {NotificationType.EVENT_REMINDER, NotificationType.EVENT_WEEKEND}:
+            from blog.models import EventPreference
+            from allauth.account.models import EmailAddress
+            pref = EventPreference.objects.filter(user=self.user, emails_enabled=True).first()
+            enabled = pref and (pref.reminders_enabled if notification_type == NotificationType.EVENT_REMINDER
+                                else pref.weekend_digest_enabled)
+            return bool(enabled and self.user.email and EmailAddress.objects.filter(
+                user=self.user, email__iexact=self.user.email, verified=True
+            ).exists())
         return False
 
     def allows_in_app(self, notification_type: str) -> bool:

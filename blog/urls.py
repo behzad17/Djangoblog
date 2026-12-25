@@ -2,6 +2,7 @@ from . import views
 from . import views_search
 from .site_search import site_search
 from .event_calendar import event_calendar
+from .my_events import my_events, set_event_saved
 from django.urls import path
 
 urlpatterns = [
@@ -11,6 +12,8 @@ urlpatterns = [
     path('posts/categories/', views.user_post_categories, name='user_post_categories'),
     path('category/<slug:category_slug>/', views.category_posts, name='category_posts'),
     path('create-post/', views.create_post, name='create_post'),
+    path('my-events/', my_events, name='my_events'),
+    path('my-events/<int:pk>/save/', set_event_saved, name='set_event_saved'),
     path('favorites/', views.favorite_posts, name='favorites'),
     path('add-to-favorites/<int:post_id>/', views.add_to_favorites, name='add_to_favorites'),
     path('remove-from-favorites/<int:post_id>/', views.remove_from_favorites, name='remove_from_favorites'),
