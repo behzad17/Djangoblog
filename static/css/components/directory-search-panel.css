@@ -29,6 +29,7 @@
   color: var(--ds-ink);
   font-size: 1.1rem;
 }
+.directory-search-intro h1,
 .directory-search-intro h2 {
   margin: 0;
   color: var(--ds-ink);
@@ -135,4 +136,48 @@
 }
 @media (max-width: 350px) {
   .directory-search-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Global search: keep the full reset link beside the search action. */
+.directory-search-grid--site .directory-search-field {
+  grid-column: 1 / -1;
+}
+.directory-search-grid--site .form-control[dir="auto"] {
+  direction: revert;
+  text-align: start;
+}
+.directory-search-grid--site.has-reset .directory-search-submit {
+  grid-column: auto;
+}
+.directory-search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-height: 48px;
+  min-width: 0;
+  padding: .5rem .75rem;
+  border: 1px solid var(--ds-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ds-ink);
+  text-align: center;
+  text-decoration: none;
+  font-size: .85rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.directory-search-clear:hover {
+  background: #eaf3fb;
+  color: var(--ds-ink);
+  border-color: var(--ds-ink);
+}
+@media (min-width: 768px) {
+  .directory-search-grid--site {
+    grid-template-columns: minmax(0, 1fr) minmax(112px, .28fr);
+  }
+  .directory-search-grid--site.has-reset {
+    grid-template-columns: minmax(0, 1fr) minmax(112px, .28fr) minmax(140px, auto);
+  }
+  .directory-search-grid--site .directory-search-field { grid-column: auto; }
 }

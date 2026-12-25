@@ -1,19 +1,34 @@
 {% extends "base.html" %}
-{% load plain_text %}
+{% load plain_text static %}
 {% block title %}جست‌وجوی پیوند | Peyvand{% endblock title %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/components/directory-search-panel.css' %}?v=2">
+{% endblock extra_css %}
 {% block content %}
-<main class="container py-4 py-md-5" dir="rtl">
-  <h1 class="h2 mb-3">جست‌وجوی پیوند</h1>
-  <form method="get" action="{% url 'site_search' %}" role="search" class="mb-4">
-    <label for="site-query" class="visually-hidden">عبارت جست‌وجو</label>
-    <div class="d-flex gap-2">
-      <input id="site-query" class="form-control" type="search" name="q" dir="auto"
-             value="{{ query }}" maxlength="200" placeholder="مطلب، رویداد، خدمات یا لینک مفید" required>
-      <button class="btn btn-primary" type="submit">جست‌وجو</button>
+<main class="container py-3 py-md-4" dir="rtl">
+  <section class="directory-search-panel" aria-labelledby="site-search-heading">
+    <div class="directory-search-intro">
+      <span class="directory-search-symbol" aria-hidden="true"><i class="fas fa-search"></i></span>
+      <h1 id="site-search-heading">جست‌وجوی پیوند</h1>
     </div>
-    {% if section and section != 'all' %}<input type="hidden" name="section" value="{{ section }}">{% endif %}
-    {% if archive %}<input type="hidden" name="archive" value="1">{% endif %}
-  </form>
+    <form method="get" action="{% url 'site_search' %}" role="search" aria-labelledby="site-search-heading" class="directory-search-form">
+      <div class="directory-search-grid directory-search-grid--site{% if query %} has-reset{% endif %}">
+        <div class="directory-search-field">
+          <label for="site-query"><i class="fas fa-search" aria-hidden="true"></i>عبارت جست‌وجو</label>
+          <input id="site-query" class="form-control" type="search" name="q" dir="auto"
+                 value="{{ query }}" maxlength="200" placeholder="مطلب، رویداد، خدمات یا لینک مفید" required>
+        </div>
+        <button class="directory-search-submit" type="submit"><i class="fas fa-search" aria-hidden="true"></i>جست‌وجو</button>
+        {% if query %}
+        <a class="directory-search-clear" href="{% url 'site_search' %}" id="site-search-clear">
+          <i class="fas fa-times" aria-hidden="true"></i>پاک کردن جست‌وجو
+        </a>
+        {% endif %}
+      </div>
+      {% if section and section != 'all' %}<input type="hidden" name="section" value="{{ section }}">{% endif %}
+      {% if archive %}<input type="hidden" name="archive" value="1">{% endif %}
+    </form>
+  </section>
 
   {% if query %}
   <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="بخش‌های نتایج جست‌وجو">
