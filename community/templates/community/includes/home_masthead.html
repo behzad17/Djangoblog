@@ -1,47 +1,50 @@
-<header class="community-home__masthead" aria-labelledby="community-home-title">
+<header class="hero-section hero-section--internal community-discussions-hero text-white" aria-labelledby="community-home-title">
+  <div class="container text-center">
+    <h1 class="hero-title" id="community-home-title">
+      <i class="far fa-comments ms-2" aria-hidden="true"></i>گفتگوها
+    </h1>
+    <p class="hero-subtitle">با مشارکت در گفتگو و تبادل نظر، به شکل‌گیری یک جامعه آگاه کمک کنید</p>
+  </div>
+</header>
+
+<section class="community-home__masthead" aria-label="جست‌وجو و آمار گفتگوها">
   <div class="container">
-    <div class="community-home__masthead-grid">
-      <div class="community-home__intro">
-        <h1 class="community-home__headline" id="community-home-title">با مشارکت در گفتگو و تبادل نظر، به شکل‌گیری یک جامعه آگاه کمک کنید</h1>
-      </div>
-
-      <div class="community-home__search-panel">
-        {% if show_search_guidance %}
-        <form method="get" action="{% url 'community:search' %}" class="community-home__search community-search-guidance" role="search" aria-label="جستجو در انجمن">
-          <label for="community-home-search-q" class="visually-hidden">جستجو در انجمن</label>
-          <div class="community-home__search-field">
-            <i class="fas fa-search community-home__search-icon" aria-hidden="true"></i>
-            <input
-              type="search"
-              name="q"
-              id="community-home-search-q"
-              class="community-home__search-input"
-              placeholder="جستجو در عنوان و متن بحث‌ها…"
-              autocomplete="off"
-            />
-            <button type="submit" class="community-home__search-submit">جستجو در انجمن</button>
-          </div>
-          <p class="community-home__search-note">
-            قبل از ایجاد بحث جدید، ابتدا در انجمن جستجو کنید.
-          </p>
-          <p class="community-home__search-note community-home__search-note--muted">
-            ممکن است پاسخ سؤال شما قبلاً توسط دیگران داده شده باشد.
-          </p>
-        </form>
-        {% endif %}
-
-        <div class="community-home__secondary-action">
-          <a href="{{ create_discussion_url }}" class="community-home__create-link">
-            <span class="community-home__create-icon" aria-hidden="true">
-              <i class="fas fa-plus"></i>
-            </span>
-            <span class="community-home__create-copy">
-              <strong>ایجاد بحث جدید</strong>
-              <small>پرسش، تجربه یا موضوعی را با دیگران در میان بگذارید</small>
-            </span>
-            <i class="fas fa-arrow-left community-home__create-arrow" aria-hidden="true"></i>
-          </a>
+    <div class="community-home__search-panel{% if show_search_guidance %} has-search{% endif %}">
+      {% if show_search_guidance %}
+      <form method="get" action="{% url 'community:search' %}" class="community-home__search community-search-guidance" role="search" aria-label="جستجو در انجمن">
+        <label for="community-home-search-q" class="visually-hidden">جستجو در انجمن</label>
+        <div class="community-home__search-field">
+          <i class="fas fa-search community-home__search-icon" aria-hidden="true"></i>
+          <input
+            type="search"
+            name="q"
+            id="community-home-search-q"
+            class="community-home__search-input"
+            placeholder="جستجو در عنوان و متن بحث‌ها…"
+            autocomplete="off"
+          />
+          <button type="submit" class="community-home__search-submit">جستجو در انجمن</button>
         </div>
+        <p class="community-home__search-note">
+          قبل از ایجاد بحث جدید، ابتدا در انجمن جستجو کنید.
+        </p>
+        <p class="community-home__search-note community-home__search-note--muted">
+          ممکن است پاسخ سؤال شما قبلاً توسط دیگران داده شده باشد.
+        </p>
+      </form>
+      {% endif %}
+
+      <div class="community-home__secondary-action">
+        <a href="{{ create_discussion_url }}" class="community-home__create-link">
+          <span class="community-home__create-icon" aria-hidden="true">
+            <i class="fas fa-plus"></i>
+          </span>
+          <span class="community-home__create-copy">
+            <strong>ایجاد بحث جدید</strong>
+            <small>پرسش، تجربه یا موضوعی را با دیگران در میان بگذارید</small>
+          </span>
+          <i class="fas fa-arrow-left community-home__create-arrow" aria-hidden="true"></i>
+        </a>
       </div>
     </div>
 
@@ -68,4 +71,4 @@
     </dl>
     {% endif %}
   </div>
-</header>
+</section>
