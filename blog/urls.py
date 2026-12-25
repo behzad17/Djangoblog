@@ -1,6 +1,7 @@
 from . import views
 from . import views_search
 from .site_search import site_search
+from .event_calendar import event_calendar
 from django.urls import path
 
 urlpatterns = [
@@ -16,6 +17,7 @@ urlpatterns = [
     path('like-post/<int:post_id>/', views.like_post, name='like_post'),
     path('complete-setup/', views.complete_setup, name='complete_setup'),
     path('this-week/', views.weekly_highlights, name='weekly_highlights'),
+    path('p/<int:pk>/calendar.ics', event_calendar, name='event_calendar'),
     path('p/<int:pk>/', views.post_detail, name='post_detail'),
     # Use str instead of slug to allow Unicode characters (Persian/Farsi)
     path('<str:slug>/', views.post_detail, name='legacy_post_detail'),

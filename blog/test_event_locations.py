@@ -80,7 +80,7 @@ class EventLocationTests(TestCase):
             ['Borås', 'Göteborg', 'Stockholm', 'Örebro', 'شهر نمونه'],
         )
         self.assertEqual(
-            set(response.context['post_list'].object_list.values_list('event_city', flat=True)),
+            {post.event_city for post in response.context['post_list']},
             {'Göteborg', 'یوتبوری'},
         )
         self.assertContains(response, '<option value="göteborg" selected>Göteborg</option>')

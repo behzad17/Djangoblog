@@ -1,37 +1,67 @@
 <div class="container mt-4">
-<div class="mb-3">
-  <a class="btn btn-primary" href="{% url 'create_post' %}">انتشار مطلب</a>
-</div>
-<div class="card mb-4 shadow-sm">
-  <div class="card-body">
-    <form method="get" role="search" aria-label="جست‌وجوی رویدادها">
-      <div class="row g-3 align-items-end">
-        <div class="col-md-6 col-lg-5">
-          <label for="event-city" class="form-label">شهر</label>
-          <select name="city" id="event-city" class="form-select" dir="auto">
-            <option value="">همهٔ شهرها</option>
-            {% for key, label in event_cities %}
-            <option value="{{ key }}"{% if event_filters.city == key %} selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="col-md-6 col-lg-5">
-          <label for="event-when" class="form-label">زمان</label>
-          <select name="when" id="event-when" class="form-select">
-            <option value="">رویدادهای پیش رو</option>
-            <option value="week"{% if event_filters.when == 'week' %} selected{% endif %}>این هفته</option>
-            <option value="month"{% if event_filters.when == 'month' %} selected{% endif %}>این ماه</option>
-            <option value="archive"{% if event_filters.when == 'archive' %} selected{% endif %}>آرشیو</option>
-          </select>
-        </div>
-        <div class="col-lg-2">
-          <button type="submit" class="btn btn-primary w-100">
-            <i class="fas fa-search ms-2" aria-hidden="true"></i>جست‌وجو
-          </button>
-        </div>
-      </div>
-      {% if event_query %}<a class="btn btn-outline-secondary mt-3" href="{% url 'category_posts' category.slug %}">پاک کردن فیلترها</a>{% endif %}
-    </form>
+  <div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+    <a class="btn btn-primary" href="{% url 'create_post' %}">انتشار رویداد</a>
+    <a class="btn {% if not event_filters.view %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?{{ event_base_query }}" {% if not event_filters.view %}aria-current="page"{% endif %}>فهرست رویدادها</a>
+    <a class="btn {% if event_filters.view %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?{% if event_base_query %}{{ event_base_query }}&amp;{% endif %}view=calendar" {% if event_filters.view %}aria-current="page"{% endif %}>تقویم ماهانه</a>
   </div>
-</div>
+  <div class="card mb-4 shadow-sm">
+    <div class="card-body">
+      <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="فیلترهای سریع">
+        {% for quick in event_quick_filters %}<a class="btn {% if quick.active %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?{{ quick.query }}" {% if quick.active %}aria-current="true"{% endif %}>{{ quick.label }}</a>{% endfor %}
+      </nav>
+      <form method="get" role="search" aria-label="جست‌وجوی رویدادها">
+        {% if event_filters.view %}<input type="hidden" name="view" value="calendar"><input type="hidden" name="month" value="{{ event_filters.month }}">{% endif %}
+        <div class="row g-3 align-items-end">
+          <div class="col-md-6 col-lg-3">
+            <label for="event-city" class="form-label">شهر</label>
+            <select name="city" id="event-city" class="form-select" dir="auto">
+              <option value="">همهٔ شهرها</option>
+              {% for key, label in event_cities %}
+              <option value="{{ key }}"{% if event_filters.city == key %} selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          {% if not event_filters.view %}
+          <div class="col-md-6 col-lg-3">
+            <label for="event-when" class="form-label">زمان</label>
+            <select name="when" id="event-when" class="form-select">
+              <option value="">رویدادهای پیش رو</option>
+              <option value="today"{% if event_filters.when == 'today' %} selected{% endif %}>امروز</option>
+              <option value="tomorrow"{% if event_filters.when == 'tomorrow' %} selected{% endif %}>فردا</option>
+              <option value="weekend"{% if event_filters.when == 'weekend' %} selected{% endif %}>این آخر هفته</option>
+              <option value="week"{% if event_filters.when == 'week' %} selected{% endif %}>این هفته</option>
+              <option value="month"{% if event_filters.when == 'month' %} selected{% endif %}>این ماه</option>
+              <option value="archive"{% if event_filters.when == 'archive' %} selected{% endif %}>آرشیو</option>
+            </select>
+          </div>
+          {% endif %}
+          <div class="col-md-6 col-lg-3">
+            <label for="event-type" class="form-label">نوع برنامه</label>
+            <select name="type" id="event-type" class="form-select">
+              <option value="">همه برنامه‌ها</option>
+              {% for key,label in event_types %}{% if key %}<option value="{{ key }}"{% if key == event_filters.type %} selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <label for="event-language" class="form-label">زبان</label>
+            <select name="language" id="event-language" class="form-select">
+              <option value="">همه زبان‌ها</option>
+              {% for key,label in event_languages %}{% if key %}<option value="{{ key }}"{% if key == event_filters.language %} selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <label for="event-cost" class="form-label">هزینه</label>
+            <select name="cost" id="event-cost" class="form-select">
+              <option value="">همه هزینه‌ها</option>
+              {% for key,label in event_costs %}{% if key %}<option value="{{ key }}"{% if key == event_filters.cost %} selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <button type="submit" class="btn btn-primary w-100">جست‌وجو</button>
+          </div>
+        </div>
+        {% if event_base_query or event_filters.when %}<a class="btn btn-outline-secondary mt-3" href="{% url 'category_posts' category.slug %}{% if event_filters.view %}?view=calendar&amp;month={{ event_filters.month }}{% endif %}">پاک کردن فیلترها</a>{% endif %}
+      </form>
+    </div>
+  </div>
 </div>

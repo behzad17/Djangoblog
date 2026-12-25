@@ -1,0 +1,6 @@
+@media (min-width: 768px) {
+  .event-calendar .row-cols-md-7 > * { flex: 0 0 auto; width: 14.285714%; }
+}
+.event-calendar a, .event-calendar .btn { overflow-wrap: anywhere; }
+.event-calendar .btn { min-height: 44px; }
+.event-calendar .card-body a { padding-block: .35rem; }

@@ -2,6 +2,7 @@ from .models import Comment, Post, Category
 from django import forms
 from django.core.exceptions import ValidationError
 from .utils import sanitize_html
+from .event_schedule import validate_sessions, local_datetime
 
 
 class PostCategorySelect(forms.Select):
@@ -75,8 +76,18 @@ class PostForm(forms.ModelForm):
         help_text='برای رویداد آنلاین می‌توانید آدرس را خالی بگذارید.',
     )
 
+    event_sessions = forms.CharField(
+        required=False, max_length=4000, label="نوبت‌های دقیق (اختیاری)",
+        widget=forms.Textarea(attrs={"rows": 4, "dir": "ltr", "placeholder": "2027-01-08 15:00 | 2027-01-08 16:45"}),
+        help_text="هر نوبت یک خط: تاریخ و ساعت شروع | تاریخ و ساعت پایان (به وقت سوئد). برای رویداد چندنوبتی، همه نوبت‌ها را وارد کنید.",
+    )
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if not self.is_bound and self.instance.pk:
+            self.initial["event_sessions"] = "\n".join(
+                f"{item['start']} | {item['end']}" for item in (self.instance.event_sessions or [])
+            )
         # Show extra_image_1 and extra_image_2 only for Photo Gallery category.
         # On create we keep them in the form so the template can show them when category is photo-gallery (via JS).
         # On edit we remove them when the post is not in photo-gallery.
@@ -102,6 +113,7 @@ class PostForm(forms.ModelForm):
             'event_end_date',
             'event_city',
             'event_location',
+            'event_type', 'event_language', 'event_cost', 'event_price', 'event_sessions',
         )
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'عنوان پست'}),
@@ -110,6 +122,8 @@ class PostForm(forms.ModelForm):
         }
         labels = {
             'title': 'عنوان',
+            'event_type': 'نوع رویداد', 'event_language': 'زبان برگزاری',
+            'event_cost': 'هزینه ورود', 'event_price': 'قیمت بلیت (مثلاً ۱۵۰ کرون)',
             'excerpt': 'خلاصه',
             'content': 'محتوا',
             'featured_image': 'تصویر شاخص',
@@ -125,6 +139,23 @@ class PostForm(forms.ModelForm):
             'extra_image_2': 'اختیاری: تصویر سوم برای پست (فقط برای گالری عکس در صورت نیاز).',
         }
     
+    def clean_event_sessions(self):
+        category = self.cleaned_data.get("category")
+        if not category or category.slug != "events-announcements":
+            return []
+        raw = self.cleaned_data["event_sessions"]
+        try:
+            items = []
+            for line in raw.splitlines():
+                if not line.strip():
+                    continue
+                start, end = (part.strip() for part in line.split("|"))
+                items.append({"start": start, "end": end})
+            validate_sessions(items)
+        except (ValueError, ValidationError):
+            raise ValidationError("هر نوبت را به‌صورت 2027-01-08 15:00 | 2027-01-08 16:45 وارد کنید. پایان باید پس از شروع باشد.")
+        return sorted(items, key=lambda item: item["start"])
+
     def clean(self):
         """Validate event dates are required for Events category and end date is after start date."""
         cleaned_data = super().clean()
@@ -136,6 +167,15 @@ class PostForm(forms.ModelForm):
         
         # Validate dates (and location) are required for Events category
         if category and category.slug == 'events-announcements':
+            if cleaned_data.get("event_sessions"):
+                sessions = cleaned_data["event_sessions"]
+                if event_start_date and event_end_date and any(
+                    local_datetime(item["start"]).date() < event_start_date or
+                    local_datetime(item["end"]).date() > event_end_date for item in sessions
+                ):
+                    self.add_error("event_sessions", "تمام نوبت‌ها باید در بازه تاریخ شروع و پایان باشند.")
+            if cleaned_data.get("event_cost") == "free":
+                cleaned_data["event_price"] = ""
             if not event_start_date:
                 raise ValidationError({
                     'event_start_date': 'Start date is required for Events category.'
@@ -158,7 +198,10 @@ class PostForm(forms.ModelForm):
                         'event_end_date': 'End date must be on or after start date.'
                     })
         
-        elif category and not self.instance.pk:
+        elif category:
+            for field in ('event_type','event_language','event_cost','event_price'):
+                cleaned_data[field] = ''
+            cleaned_data['event_sessions'] = []
             for field in ('event_start_date', 'event_end_date', 'event_city', 'event_location'):
                 cleaned_data[field] = None if field.endswith('_date') else ''
 
