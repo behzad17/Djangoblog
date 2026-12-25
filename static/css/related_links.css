@@ -3,9 +3,9 @@
   padding: 1rem 0.75rem; /* Restore horizontal padding so cards don't touch edges */
 }
 
-/* Keep the entire skyline artwork visible without stretching or cropping. */
+/* Reveal the complete skyline and a short reflection, without excess empty space. */
 .related-links-hero-section.hero-section--internal:not(.hero-section--homepage) {
-  aspect-ratio: 1920 / 700;
+  aspect-ratio: 1920 / 450;
   min-height: min-content;
   background-size: 100% auto !important;
   background-position: center top !important;
@@ -13,7 +13,7 @@
   padding: clamp(1.5rem, 3.55vw, 3rem) 0 1.5rem !important;
 }
 
-/* The artwork now includes its own lower breathing room. */
+/* Keep the directory search close to the artwork. */
 .related-links-page--directory {
   margin-top: 1.5rem;
   padding-top: 1rem;
@@ -22,7 +22,7 @@
 
 @media (max-width: 767.98px) {
   .related-links-hero-section.hero-section--internal:not(.hero-section--homepage) {
-    aspect-ratio: 1080 / 700;
+    aspect-ratio: 1080 / 470;
     padding: 1rem 0 0.75rem !important;
   }
 
