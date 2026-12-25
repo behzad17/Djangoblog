@@ -59,7 +59,7 @@ class CommunityViewTests(TestCase):
     def test_discussion_list_renders(self):
         response = self.client.get(reverse('community:discussion_list'))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'پرسش و پاسخ، تبادل تجربه و گفتگوهای سازنده')
+        self.assertContains(response, 'با مشارکت در گفتگو و تبادل نظر، به شکل‌گیری یک جامعه آگاه کمک کنید')
         self.assertContains(response, 'ایجاد بحث جدید')
         self.assertContains(response, 'جستجو در انجمن')
         self.assertContains(response, self.discussion.title)
@@ -68,12 +68,10 @@ class CommunityViewTests(TestCase):
         response = self.client.get(reverse('community:discussion_list'))
         self.assertContains(
             response,
-            'پرسش و پاسخ، تبادل تجربه و گفتگوهای سازنده',
+            'با مشارکت در گفتگو و تبادل نظر، به شکل‌گیری یک جامعه آگاه کمک کنید',
         )
-        self.assertContains(
-            response,
-            'بخش گفتگوها فضایی برای گفتگو و تبادل نظر میان ایرانیان ساکن سوئد است.',
-        )
+        self.assertNotContains(response, 'پرسش و پاسخ، تبادل تجربه و گفتگوهای سازنده')
+        self.assertNotContains(response, 'بخش گفتگوها فضایی برای گفتگو و تبادل نظر میان ایرانیان ساکن سوئد است.')
 
     def test_discussion_list_renders_stats_bar(self):
         response = self.client.get(reverse('community:discussion_list'))
