@@ -73,6 +73,16 @@ class CommunityViewTests(TestCase):
         self.assertNotContains(response, 'پرسش و پاسخ، تبادل تجربه و گفتگوهای سازنده')
         self.assertNotContains(response, 'بخش گفتگوها فضایی برای گفتگو و تبادل نظر میان ایرانیان ساکن سوئد است.')
 
+    def test_discussion_hero_uses_shared_artwork_and_preserves_search(self):
+        response = self.client.get(reverse('community:discussion_list'))
+        self.assertContains(response, 'hero-section hero-section--internal community-discussions-hero')
+        self.assertContains(response, 'id="community-home-title"', count=1)
+        self.assertContains(response, 'با مشارکت در گفتگو و تبادل نظر، به شکل‌گیری یک جامعه آگاه کمک کنید', count=1)
+        self.assertContains(response, 'class="community-home__search-panel has-search"')
+        self.assertContains(response, f'action="{reverse("community:search")}"')
+        self.assertContains(response, 'ایجاد بحث جدید')
+        self.assertContains(response, 'community-home-stats')
+
     def test_discussion_list_renders_stats_bar(self):
         response = self.client.get(reverse('community:discussion_list'))
         self.assertContains(response, 'community-home-stats')
