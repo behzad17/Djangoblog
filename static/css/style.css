@@ -4058,7 +4058,7 @@ body {
 }
 
 .events-hero-section .category-hero-description {
-  font-size: 0.88rem; /* ~7% bigger than 0.825rem */
+  font-size: 1rem; /* Match the Ads, AskMe and Useful Links hero descriptions. */
 }
 
 .category-hero-stats {
