@@ -37,6 +37,30 @@ class DirectorySearchTests(TestCase):
         self.assertContains(response, 'value="Göteborg"')
         self.assertContains(response, "Fix Clean")
 
+    def test_category_filters_reuse_compact_panel_and_preserve_parameters(self):
+        url = reverse("ads:ads_by_category", args=["work-services"])
+        response = self.client.get(url, {"subcategory": "cleaning", "city": "Göteborg", "sort": "oldest"})
+        self.assertContains(response, "css/components/directory-search-panel.css")
+        self.assertContains(response, f'action="{url}"')
+        self.assertContains(response, 'aria-labelledby="category-filter-heading"')
+        self.assertContains(response, 'directory-search-grid--ad-category has-subcategories')
+        self.assertContains(response, 'name="city"')
+        self.assertContains(response, 'name="sort"')
+        self.assertContains(response, 'name="subcategory"')
+        self.assertContains(response, f'href="{url}?sort=oldest"')
+        self.assertContains(response, "پاک کردن فیلترها")
+        self.assertEqual([ad.title for ad in response.context["ads"]], ["Fix Clean"])
+
+    def test_category_without_subcategories_has_no_extra_filter(self):
+        category = AdCategory.objects.create(slug="test-no-subcategories", name="Test directory")
+        response = self.client.get(reverse("ads:ads_by_category", args=[category.slug]))
+        self.assertContains(response, "directory-search-grid--ad-category")
+        self.assertNotContains(response, "has-subcategories")
+        self.assertNotContains(response, 'name="subcategory"')
+        self.assertNotContains(response, "پاک کردن فیلترها")
+        self.assertContains(response, 'name="city"')
+        self.assertContains(response, 'name="sort"')
+
     def test_search_service_and_city_with_persian_spelling(self):
         response = self.client.get(reverse("ads:ads_home"), {"q": "نظافت", "city": "گوتنبرگ"})
         self.assertContains(response, "Fix Clean")

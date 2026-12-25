@@ -181,3 +181,13 @@
   }
   .directory-search-grid--site .directory-search-field { grid-column: auto; }
 }
+
+/* Category filters have an optional third field; no empty column is reserved. */
+.directory-search-grid--ad-category.has-subcategories .directory-search-submit {
+  grid-column: auto;
+}
+@media (min-width: 768px) {
+  .directory-search-grid--ad-category.has-subcategories {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(116px, .75fr);
+  }
+}
