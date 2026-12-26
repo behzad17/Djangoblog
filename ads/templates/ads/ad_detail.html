@@ -13,7 +13,7 @@
 <section
   class="hero-section{% if ad.plan != 'pro' %} hero-section--internal{% endif %} text-white mb-4"
   style="
-    background: #7da0ca;
+    background: {% if ad.plan == 'pro' %}#d4e5f5 !important{% else %}#7da0ca{% endif %};
     padding: 1.5rem 0;
   "
 >
@@ -48,7 +48,7 @@
 
           {% if ad.plan == 'pro' and ad.short_description.strip %}
           <section class="ad-short-description mt-3" aria-labelledby="ad-short-description-title">
-            <h2 id="ad-short-description-title">معرفی کوتاه کسب‌وکار</h2>
+            <h2 id="ad-short-description-title">معرفی کوتاه</h2>
             <p dir="auto">{{ ad.short_description }}</p>
           </section>
           {% endif %}
