@@ -257,17 +257,20 @@
         <div class="card-body">
           {% if user.is_authenticated %}
           <div class="d-flex align-items-center justify-content-between mb-2">
-            <h5 class="mb-0">Leave a comment</h5>
-            <span class="text-muted small">Posting as: {{ user.username }}</span>
+            <h5 class="mb-0">ثبت نظر</h5>
+            <span class="text-muted small">ارسال به عنوان: {{ user.username }}</span>
           </div>
           <form id="commentForm" method="post" action="{{ post.get_absolute_url }}" class="mt-2">
-            {{ comment_form | crispy }} {% csrf_token %}
+            {{ comment_form.body|as_crispy_field }}
+            <div class="comment-form__honeypot" hidden aria-hidden="true" inert>
+              {{ comment_form.honeypot }}
+            </div> {% csrf_token %}
             <button id="submitButton" type="submit" class="btn btn-primary btn-sm">
-              Submit
+              ارسال
             </button>
           </form>
           {% else %}
-          <p class="text-muted mb-0">Log in to leave a comment</p>
+          <p class="text-muted mb-0">برای ثبت نظر وارد شوید</p>
           {% endif %}
         </div>
       </div>
@@ -276,7 +279,7 @@
       <div class="card mb-4 shadow-sm border-0 comments-card">
         <div class="card-body">
           <div class="d-flex align-items-center justify-content-between mb-3">
-            <h5 class="mb-0">Comments</h5>
+            <h5 class="mb-0">نظرات</h5>
             <span class="badge bg-secondary">{{ comment_count }}</span>
           </div>
           {% for comment in comments %}

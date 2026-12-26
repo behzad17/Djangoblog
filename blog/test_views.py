@@ -40,6 +40,21 @@ class TestBlogViews(TestCase):
             response.context['comment_form'], CommentForm)
         self.assertEqual(response.context['related_useful_links'], [])
 
+    def test_comment_form_is_localized_and_honeypot_is_hidden(self):
+        self.client.force_login(self.user)
+        for slug in ("test-category", "photo-gallery"):
+            with self.subTest(category=slug):
+                self.category.slug = slug
+                self.category.save()
+                response = self.client.get(self.post.get_absolute_url())
+                self.assertContains(response, 'for="id_body"')
+                self.assertContains(response, 'نظر')
+                self.assertContains(response, '<div class="comment-form__honeypot" hidden aria-hidden="true" inert>')
+                self.assertContains(response, 'name="honeypot"')
+                self.assertNotContains(response, 'Honeypot')
+                self.client.post(self.post.get_absolute_url(), {"body": "سلام", "honeypot": "spam"})
+                self.assertFalse(Comment.objects.filter(post=self.post).exists())
+
     def test_legacy_persian_link_redirects_to_same_post(self):
         self.post.slug = "تماس-مشکوک-bankid"
         self.post.save(update_fields=["slug"])

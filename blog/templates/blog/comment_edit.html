@@ -6,12 +6,15 @@
   <div class="row">
     <div class="col-md-8 card mb-4 mt-3">
       <div class="card-body">
-        <h3>Edit Comment:</h3>
+        <h3>ویرایش نظر</h3>
         <form method="post" style="margin-top: 1.3em">
-          {{ form | crispy }} 
+          {{ form.body|as_crispy_field }}
+          <div class="comment-form__honeypot" hidden aria-hidden="true" inert>
+            {{ form.honeypot }}
+          </div>
           {% csrf_token %}
-          <button type="submit" class="btn btn-signup btn-lg">Update Comment</button>
-          <a href="{{ comment.post.get_absolute_url }}" class="btn btn-secondary btn-lg">Cancel</a>
+          <button type="submit" class="btn btn-signup btn-lg">ذخیره تغییرات</button>
+          <a href="{{ comment.post.get_absolute_url }}" class="btn btn-secondary btn-lg">انصراف</a>
         </form>
       </div>
     </div>

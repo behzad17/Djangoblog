@@ -29,7 +29,7 @@
             سوئد یک کشور قانون‌مند، آرام و سیستماتیک است. اگر مسیر درست را بدانید، همه چیز سریع‌تر و ساده‌تر پیش می‌رود. این صفحه به همین هدف ساخته شده است: یک نقشه راه کامل برای زندگی در سوئد.
           </p>
           {% elif category.description %}
-          <p class="category-hero-description mb-3">
+          <p class="category-hero-description mb-3{% if category.slug == 'events-announcements' %} hero-description-panel{% endif %}">
             {{ category.description }}
           </p>
           {% endif %}

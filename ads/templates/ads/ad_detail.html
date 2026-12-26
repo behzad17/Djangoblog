@@ -360,7 +360,7 @@
               <form method="post" action="{% url 'ads:ad_detail' ad.slug %}" class="mt-2 ad-comment-form">
                 {% csrf_token %}
                 {{ comment_form.body|as_crispy_field }}
-                <div class="ad-comment-form__honeypot" aria-hidden="true">
+                <div class="ad-comment-form__honeypot" hidden aria-hidden="true" inert>
                   {{ comment_form.honeypot }}
                 </div>
                 <button type="submit" class="btn btn-primary btn-sm">
