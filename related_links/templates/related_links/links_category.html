@@ -7,7 +7,7 @@
 {% block meta_description %}{% if active_category %}{{ active_category|category_hero_subtitle }}{% endif %}{% endblock meta_description %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/related_links.css' %}?v={% now 'U' %}" />
+<link rel="stylesheet" href="{% versioned_static 'css/related_links.css' %}" />
 <link rel="stylesheet" href="{% static 'css/components/directory-search-panel.css' %}?v=1">
 {% endblock extra_css %}
 

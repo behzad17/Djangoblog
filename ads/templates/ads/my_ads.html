@@ -20,11 +20,11 @@
           {% if ad.image %}
           <a href="{% url 'ads:ad_detail' ad.slug %}" class="text-decoration-none">
             <img
-              src="{{ ad.image.url }}"
+              {% responsive_image_attrs ad.image "card" %}
               alt="{{ ad.title }}"
               class="card-img-top ads-image-250x500"
               style="object-fit: cover; height: 300px;"
-              onerror="this.onerror=null; this.src='{% static 'images/default.jpg' %}';"
+              onerror="this.onerror=null; this.removeAttribute('srcset'); this.src='{% static 'images/default.jpg' %}';"
             />
           </a>
           {% else %}

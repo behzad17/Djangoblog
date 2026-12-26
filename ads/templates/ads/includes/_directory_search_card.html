@@ -2,7 +2,7 @@
 <article class="card h-100 shadow-sm position-relative">
   <div class="ratio ratio-16x9">
     {% if ad.image %}
-    <img class="card-img-top directory-result-image" src="{{ ad.image.url }}" alt="" loading="lazy">
+    <img class="card-img-top directory-result-image" {% responsive_image_attrs ad.image "card" %} alt="" loading="lazy">
     {% else %}
     <img class="card-img-top directory-result-image" src="{% static 'images/default.jpg' %}" alt="" loading="lazy">
     {% endif %}

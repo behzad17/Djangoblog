@@ -4,10 +4,10 @@
   <div class="card-body text-center px-3 pt-3 pb-1">
     <div class="moderator-image-wrapper mb-2">
       <img
-        src="{% if expert.profile_image and expert.profile_image.url %}{{ expert.profile_image.url }}{% else %}{{ default_image_url }}{% endif %}"
+        {% if expert.profile_image and expert.profile_image.url %}{% responsive_image_attrs expert.profile_image "avatar" %}{% else %}src="{{ default_image_url }}"{% endif %}
         alt="{{ expert.get_display_name }}"
         class="moderator-image"
-        onerror="this.onerror=null; this.src='{{ default_image_url }}';"
+        onerror="this.onerror=null; this.removeAttribute('srcset'); this.src='{{ default_image_url }}';"
       />
     </div>
     <h5 class="moderator-name mb-1">

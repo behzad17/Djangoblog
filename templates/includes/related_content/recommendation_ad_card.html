@@ -6,12 +6,12 @@
   <div class="related-rec__media">
     {% if ad.image %}
     <img
-      src="{{ ad.image.url }}"
+      {% responsive_image_attrs ad.image "card" %}
       alt="{{ ad.title }}"
       class="related-rec__image"
       loading="lazy"
       decoding="async"
-      onerror="this.onerror=null; this.src='{% static 'images/default.jpg' %}';"
+      onerror="this.onerror=null; this.removeAttribute('srcset'); this.src='{% static 'images/default.jpg' %}';"
     />
     {% else %}
     <img

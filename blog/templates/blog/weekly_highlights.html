@@ -4,7 +4,7 @@
 {% block title %}تازه‌های این هفته | Peyvand{% endblock title %}
 {% block meta_description %}خلاصه فعالیت هفته گذشته در پیوند — مقالات، رویدادها، کسب‌وکارها و آگهی‌های ویژه.{% endblock meta_description %}
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/weekly-highlights.css' %}?v={% now 'U' %}" />
+<link rel="stylesheet" href="{% versioned_static 'css/weekly-highlights.css' %}" />
 {% endblock extra_css %}
 
 {% block content %}
@@ -68,7 +68,7 @@
       <a href="{{ post.get_absolute_url }}" class="weekly-highlights-card">
         {% if post.featured_image and "placeholder" not in post.featured_image.url|default:"" %}
         <img
-          src="{{ post.featured_image.url }}"
+          {% responsive_image_attrs post.featured_image "card" %}
           alt=""
           class="weekly-highlights-card__thumb"
           width="68"
@@ -96,7 +96,7 @@
       <a href="{{ post.get_absolute_url }}" class="weekly-highlights-card">
         {% if post.featured_image and "placeholder" not in post.featured_image.url|default:"" %}
         <img
-          src="{{ post.featured_image.url }}"
+          {% responsive_image_attrs post.featured_image "card" %}
           alt=""
           class="weekly-highlights-card__thumb"
           width="68"
@@ -126,7 +126,7 @@
       <a href="{% url 'ads:ad_detail' ad.slug %}" class="weekly-highlights-card">
         {% if ad.image and "placeholder" not in ad.image.url|default:"" %}
         <img
-          src="{{ ad.image.url }}"
+          {% responsive_image_attrs ad.image "card" %}
           alt=""
           class="weekly-highlights-card__thumb"
           width="68"
@@ -154,7 +154,7 @@
       <a href="{% url 'ads:ad_detail' ad.slug %}" class="weekly-highlights-card">
         {% if ad.image and "placeholder" not in ad.image.url|default:"" %}
         <img
-          src="{{ ad.image.url }}"
+          {% responsive_image_attrs ad.image "card" %}
           alt=""
           class="weekly-highlights-card__thumb"
           width="68"

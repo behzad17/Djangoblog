@@ -5612,7 +5612,7 @@ main .hero-section:has(.hero-cta-cards-container) .hero-title-highlight {
 @media (min-width: 768px) {
   main .hero-section:has(.hero-cta-cards-container) {
     background-color: #7da0ca !important;
-    background-image: url('../images/heroback.png') !important;
+    background-image: url('../images/heroback-home.webp') !important;
     background-repeat: no-repeat !important;
     background-position: center top !important;
     background-size: cover !important;

@@ -5,7 +5,7 @@
 {% block meta_description %}بحث‌ها و پرسش‌های جامعه ایرانیان مقیم سوئد در پیوند{% endblock meta_description %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'community/css/community.css' %}?v={% now 'U' %}" />
+<link rel="stylesheet" href="{% versioned_static 'community/css/community.css' %}" />
 {% endblock extra_css %}
 
 {% block content %}

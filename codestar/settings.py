@@ -162,6 +162,7 @@ TEMPLATES = [
         'DIRS': [TEMPLATES_DIR],
         'APP_DIRS': True,
         'OPTIONS': {
+            'builtins': ['blog.templatetags.performance'],
             'context_processors': [
                 'django.template.context_processors.debug',
                 'django.template.context_processors.request',
@@ -396,6 +397,9 @@ STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 # Use CompressedStaticFilesStorage instead of Manifest version to avoid build errors
 # Manifest can fail if there are any missing references in CSS/JS
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
+# Public static assets may be reused across page navigations. Critical versioned
+# CSS/JS URLs change when their content changes. Do not cache HTML/user data.
+WHITENOISE_MAX_AGE = 3600 if not DEBUG else 0
 
 # Media files (for local development, Cloudinary is used in production)
 MEDIA_URL = '/media/'

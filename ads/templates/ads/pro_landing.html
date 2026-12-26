@@ -24,7 +24,7 @@
 {% endblock social_meta %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/ads-pro-landing.css' %}?v={% now 'U' %}">
+<link rel="stylesheet" href="{% versioned_static 'css/ads-pro-landing.css' %}">
 {% endblock extra_css %}
 
 {% block content %}

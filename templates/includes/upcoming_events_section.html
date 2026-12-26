@@ -24,7 +24,7 @@
       >
         <div class="upcoming-event-card__media">
           {% if post.featured_image and 'placeholder' not in post.featured_image.url %}
-          <img class="upcoming-event-card__image" src="{{ post.featured_image.url }}" alt="" width="600" height="360" loading="lazy" decoding="async" data-fallback="{% static 'images/default.jpg' %}" onerror="this.onerror=null; this.src=this.dataset.fallback;" />
+          <img class="upcoming-event-card__image" {% responsive_image_attrs post.featured_image "home_event" %} alt="" width="600" height="360" loading="lazy" decoding="async" data-fallback="{% static 'images/default.jpg' %}" onerror="this.onerror=null; this.removeAttribute('srcset'); this.src=this.dataset.fallback;" />
           {% else %}
           <img class="upcoming-event-card__image" src="{% static 'images/default.jpg' %}" alt="" width="600" height="360" loading="lazy" decoding="async" />
           {% endif %}

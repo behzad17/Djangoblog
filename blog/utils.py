@@ -750,33 +750,25 @@ def get_community_statistics():
     from ads.views import _visible_ads_queryset
     from related_links.models import RelatedLink
 
-    published_posts = (
+    post_counts = (
         Post.objects.filter(status=1, is_deleted=False)
         .exclude(slug='')
         .exclude(slug__isnull=True)
-        .count()
+        .aggregate(
+            published_posts=Count("pk"),
+            published_events=Count(
+                "pk", filter=Q(category__slug=EVENTS_CATEGORY_SLUG)
+            ),
+        )
     )
-
     visible_businesses = _visible_ads_queryset().count()
-
     useful_links = RelatedLink.objects.filter(is_active=True, category__is_active=True).count()
 
-    published_events = (
-        Post.objects.filter(
-            status=1,
-            is_deleted=False,
-            category__slug=EVENTS_CATEGORY_SLUG,
-        )
-        .exclude(slug='')
-        .exclude(slug__isnull=True)
-        .count()
-    )
-
     return {
-        'published_posts': published_posts,
+        'published_posts': post_counts['published_posts'],
         'visible_businesses': visible_businesses,
         'useful_links': useful_links,
-        'published_events': published_events,
+        'published_events': post_counts['published_events'],
     }
 
 

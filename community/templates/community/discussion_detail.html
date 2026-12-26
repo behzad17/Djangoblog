@@ -6,8 +6,8 @@
 {% block canonical_url %}{{ request.build_absolute_uri }}{% endblock canonical_url %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'community/css/community.css' %}?v={% now 'U' %}" />
-<link rel="stylesheet" href="{% static 'css/related_content.css' %}?v={% now 'U' %}" />
+<link rel="stylesheet" href="{% versioned_static 'community/css/community.css' %}" />
+<link rel="stylesheet" href="{% versioned_static 'css/related_content.css' %}" />
 {% endblock extra_css %}
 
 {% block content %}
