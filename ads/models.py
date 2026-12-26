@@ -57,6 +57,11 @@ class Ad(models.Model):
     """
 
     title = models.CharField(max_length=200)
+    short_description = models.CharField(
+        max_length=300, blank=True,
+        verbose_name="معرفی کوتاه کسب‌وکار (اختیاری)",
+        help_text="حداکثر ۳۰۰ کاراکتر؛ فارسی یا سوئدی. فقط در صفحه اختصاصی آگهی Pro نمایش داده می‌شود.",
+    )
     slug = models.SlugField(max_length=200, unique=True, blank=True)
     category = models.ForeignKey(
         AdCategory,

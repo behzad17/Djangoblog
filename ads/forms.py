@@ -29,7 +29,7 @@ class AdForm(forms.ModelForm):
     class Meta:
         model = Ad
         fields = [
-            'title', 'category', 'subcategory', 'image', 'target_url', 'city', 'address', 'postal_address', 'address_note', 'phone',
+            'title', 'category', 'subcategory', 'image', 'short_description', 'target_url', 'city', 'address', 'postal_address', 'address_note', 'phone',
             'instagram_url', 'telegram_url', 'website_url',
             'start_date', 'end_date'
         ]
@@ -37,6 +37,11 @@ class AdForm(forms.ModelForm):
             'title': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'عنوان تبلیغ'
+            }),
+            'short_description': forms.Textarea(attrs={
+                'class': 'form-control', 'dir': 'auto', 'rows': 3,
+                'maxlength': 300, 'style': 'text-align: start;',
+                'aria-describedby': 'id_short_description_helptext',
             }),
             'category': forms.Select(attrs={
                 'class': 'form-control'
@@ -102,6 +107,9 @@ class AdForm(forms.ModelForm):
             'start_date': 'تاریخ شروع (اختیاری)',
             'end_date': 'تاریخ پایان (اختیاری)',
         }
+        error_messages = {
+            'short_description': {'max_length': 'معرفی کوتاه نباید بیش از ۳۰۰ کاراکتر باشد.'},
+        }
         help_texts = {
             'target_url': 'آدرس وب‌سایتی که با کلیک روی تبلیغ باز می‌شود',
             'address': ADDRESS_HELP,
@@ -138,7 +146,9 @@ class AdForm(forms.ModelForm):
         from .gallery import validate_uploaded_image
 
         image = self.cleaned_data.get('image')
-        if image:
+        # An unchanged Cloudinary image is not an uploaded file. Only new
+        # uploads need file validation; editing text must not require re-upload.
+        if image and (not self.instance.pk or self.add_prefix('image') in self.files):
             return validate_uploaded_image(image)
         return image
     

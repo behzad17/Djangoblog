@@ -45,6 +45,13 @@
           {% include 'ads/includes/_ad_contact_actions.html' %}
 
           {% include 'ads/includes/ad_detail_image_section.html' %}
+
+          {% if ad.plan == 'pro' and ad.short_description.strip %}
+          <section class="ad-short-description mt-3" aria-labelledby="ad-short-description-title">
+            <h2 id="ad-short-description-title">معرفی کوتاه کسب‌وکار</h2>
+            <p dir="auto">{{ ad.short_description }}</p>
+          </section>
+          {% endif %}
           
           {% if ad.target_url and ad.url_approved and ad.website_url and ad.social_urls_approved and ad.target_url != ad.website_url %}
           <div class="mt-4">
