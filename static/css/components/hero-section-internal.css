@@ -98,3 +98,9 @@
   text-shadow: none;
   overflow-wrap: anywhere;
 }
+
+/* Events only: leave more of the skyline visible above the welcome panel.
+   Keep the title, shared hero image and the other internal pages unchanged. */
+.events-hero-section .hero-description-panel {
+  margin-top: clamp(2.25rem, 4.2vw, 3.5rem);
+}
