@@ -131,3 +131,4 @@ class HomepageProAdsTemplateTests(AdsTestMixin, TestCase):
         self.assertContains(response, 'class="homepage-pro-card"', count=4)
         self.assertContains(response, 'class="homepage-pro-card__badge homepage-pro-card__badge--featured"', count=2)
         self.assertContains(response, 'class="homepage-pro-card__badge', count=2)
+        self.assertContains(response, '<span class="visually-hidden">آگهی ویژه</span>', count=2)
