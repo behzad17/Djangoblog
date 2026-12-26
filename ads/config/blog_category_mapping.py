@@ -9,7 +9,7 @@ BLOG_TO_AD_CATEGORY_SLUGS: dict[str, list[str]] = {
     'platform-updates': [],
     'careers-economy': ['work-services', 'mozsh-zbn-o-dr'],
     'life-in-sweden': ['social-zendegi', 'food-restaurant', 'leisure', 'arts-culture', 'shops-shopping', 'transport-moving'],
-    'law-integration': ['legal-financial', 'social-zendegi'],
+    'law-integration': ['legal-financial', 'social-zendegi', 'iran-services'],
     'skills-learning': ['work-services', 'mozsh-zbn-o-dr'],
     'events-announcements': ['leisure', 'arts-culture', 'food-restaurant', 'travel-accommodation'],
     'photo-gallery': ['arts-culture'],

@@ -14,6 +14,7 @@ def create_slug_from_persian(text):
     """
     # Persian to English transliteration map
     transliteration_map = {
+        'امور و خدمات ایران': 'iran-services',
         'خدمات مالی': 'economi',
         'خدمات اداری و اجتماعی': 'social-zendegi',
         'خانه و ساختمان': 'work-services',
@@ -48,6 +49,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         categories = [
+            "امور و خدمات ایران",
             "خدمات مالی",
             "خدمات اداری و اجتماعی",
             "خانه و ساختمان",

@@ -112,6 +112,7 @@ def category_image(category):
         # Priority: exact slug > exact name > keyword match (specific)
         image_map = {
             # Exact slug matches (from database)
+            'iran-services': 'iran-services.webp',
             'economi': 'financial-services.webp',
             'social-zendegi': 'administrative-services.webp',
             'work-services': 'home-construction.webp',
@@ -136,6 +137,7 @@ def category_image(category):
             # فناوری و خدمات دیجیتال
             'fnor-o-khdmt-dgtl': 'web-development.webp',
             # Exact name matches (Persian - from database)
+            'امور و خدمات ایران': 'iran-services.webp',
             'خدمات مالی': 'financial-services.webp',
             'خدمات اداری و اجتماعی': 'administrative-services.webp',
             'خانه و ساختمان': 'home-construction.webp',
@@ -254,6 +256,7 @@ def category_image(category):
 def homepage_business_icon(category):
     """Bootstrap glyphs consistent with the other homepage category sections."""
     icons = {
+        'iran-services': 'bi-globe2',
         'economi': 'bi-bank',
         'social-zendegi': 'bi-people',
         'work-services': 'bi-briefcase',

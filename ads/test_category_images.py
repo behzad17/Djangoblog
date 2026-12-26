@@ -10,6 +10,7 @@ from ads.templatetags.ads_extras import category_image_path, category_slider_ima
 class DirectoryCategoryImageTests(SimpleTestCase):
     def test_curated_categories_have_distinct_existing_covers(self):
         expected = {
+            "iran-services": "iran-services.webp",
             "economi": "financial-services.webp",
             "social-zendegi": "administrative-services.webp",
             "work-services": "home-construction.webp",
