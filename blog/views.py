@@ -742,51 +742,36 @@ def delete_post(request, slug):
 
 @login_required
 def complete_setup(request):
-    """
-    View for completing site verification setup.
-    Users can accept terms and complete their profile to enable write actions.
-    """
-    if request.method == 'POST':
-        if not request.POST.get('accept_terms'):
-            messages.error(
-                request,
-                'لطفاً شرایط و قوانین استفاده از سایت را بپذیرید.',
-            )
-            return render(request, 'blog/complete_setup.html')
+    """Activate writing privileges; do not ask new signups to accept twice."""
+    from accounts.forms import TermsAcceptanceForm
+    from accounts.terms import has_current_terms_acceptance, record_terms_acceptance
+    from .models import UserProfile
+    from django.db import transaction
 
-        # User accepts terms and completes setup
-        if hasattr(request.user, 'profile'):
-            if not request.user.profile.is_site_verified:
-                from django.utils import timezone
-                request.user.profile.is_site_verified = True
-                request.user.profile.site_verified_at = timezone.now()
-                request.user.profile.save()
-                messages.success(
-                    request,
-                    'حساب کاربری شما با موفقیت فعال شد! اکنون می‌توانید پست و نظر ایجاد کنید.'
-                )
-                return redirect('home')
-        else:
-            # Create profile if it doesn't exist
-            from .models import UserProfile
-            from django.utils import timezone
-            profile = UserProfile.objects.create(
-                user=request.user,
-                is_site_verified=True,
-                site_verified_at=timezone.now()
-            )
-            messages.success(
-                request,
-                'حساب کاربری شما با موفقیت فعال شد! اکنون می‌توانید پست و نظر ایجاد کنید.'
-            )
-            return redirect('home')
-    
-    # Check if already verified
-    if hasattr(request.user, 'profile') and request.user.profile.is_site_verified:
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    if profile.is_site_verified:
         messages.info(request, 'حساب کاربری شما قبلاً فعال شده است.')
         return redirect('home')
-    
-    return render(request, 'blog/complete_setup.html')
+
+    accepted = has_current_terms_acceptance(profile)
+    form = TermsAcceptanceForm(request.POST if request.method == 'POST' else None)
+    if request.method == 'POST' and (accepted or form.is_valid()):
+        with transaction.atomic():
+            if not accepted:
+                record_terms_acceptance(request.user)
+            UserProfile.objects.filter(pk=profile.pk).update(
+                is_site_verified=True, site_verified_at=timezone.now()
+            )
+        messages.success(
+            request,
+            'حساب کاربری شما با موفقیت فعال شد! اکنون می‌توانید پست و نظر ایجاد کنید.'
+        )
+        return redirect('home')
+
+    return render(request, 'blog/complete_setup.html', {
+        'form': form,
+        'terms_already_accepted': accepted,
+    })
 
 
 def user_post_categories(request):

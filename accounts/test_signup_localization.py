@@ -4,6 +4,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
 from captcha.models import CaptchaStore
+from accounts.terms import TERMS_VERSION
 
 
 @override_settings(
@@ -23,6 +24,7 @@ class SignupLocalizationTests(TestCase):
         return {
             "username": "localizedsignup", "email": "localized@test.com",
             "password1": password, "password2": password if confirm is None else confirm,
+            "accept_terms": "on", "terms_version": TERMS_VERSION,
             "captcha_0": key, "captcha_1": "wrong-answer" if invalid_captcha else captcha.response,
         }
 
@@ -62,3 +64,20 @@ class SignupLocalizationTests(TestCase):
         user = get_user_model().objects.get(username="localizedsignup")
         self.assertTrue(user.check_password(password))
         self.assertEqual(user.email, "localized@test.com")
+
+        self.assertEqual(user.profile.terms_accepted_version, TERMS_VERSION)
+        self.assertIsNotNone(user.profile.terms_accepted_at)
+
+    def test_signup_requires_explicit_terms_acceptance(self):
+        payload = self.payload("UniqueLongPassword!654")
+        payload.pop("accept_terms")
+        response = self.client.post(self.url, payload)
+        self.assertContains(response, "پذیرش قوانین و مقررات الزامی است.")
+        self.assertFalse(get_user_model().objects.filter(username="localizedsignup").exists())
+
+    def test_stale_terms_version_rejected(self):
+        payload = self.payload("UniqueLongPassword!654")
+        payload["terms_version"] = "old-version"
+        response = self.client.post(self.url, payload)
+        self.assertContains(response, "نسخهٔ قوانین تغییر کرده است.")
+        self.assertFalse(get_user_model().objects.filter(username="localizedsignup").exists())
