@@ -79,6 +79,14 @@
   </section>
 </div>
 
+<section class="container py-3" aria-labelledby="pro-prices-heading">
+  <h2 id="pro-prices-heading" class="ads-pro-section__title text-center">تعرفه‌های Pro (با مالیات)</h2>
+  <div class="row g-3 justify-content-center">
+    {% for package in pro_packages %}<div class="col-12 col-md-4"><article class="card h-100 text-center shadow-sm"><div class="card-body"><h3 class="h5">{{ package.period }}</h3><p class="h4 mb-3">{{ package.price_label }}</p><a class="btn btn-primary" href="{% url 'ads:advertising_order' package.pk %}">درخواست {{ package.period }}</a></div></article></div>{% empty %}<p class="text-center">فعلاً بسته‌ای قابل سفارش نیست.</p>{% endfor %}
+  </div>
+  <p class="text-center mt-3"><a href="{% url 'ads:advertising_landing' %}">همه انواع تبلیغات و تعرفه‌ها در پیوند</a></p>
+</section>
+
 <!-- Comparison Table -->
 <section class="pv-bg-main py-4" aria-labelledby="ads-pro-compare-title">
   <div class="container">
@@ -135,10 +143,11 @@
               <td><span aria-label="دارد">✅</span></td>
             </tr>
             <tr>
-              <th scope="row">گالری تصاویر</th>
-              <td><span aria-label="دارد">✅</span></td>
+              <th scope="row">نمایش عمومی گالری تصاویر</th>
+              <td><span aria-label="ندارد">❌</span></td>
               <td><span aria-label="دارد">✅</span></td>
             </tr>
+            <tr><th scope="row">معرفی کوتاه اختیاری (حداکثر ۳۰۰ کاراکتر)</th><td><span aria-label="ندارد">❌</span></td><td><span aria-label="دارد">✅</span></td></tr>
             <tr>
               <th scope="row">امکان ثبت نظر کاربران</th>
               <td><span aria-label="ندارد">❌</span></td>

@@ -348,3 +348,18 @@ class ProRequestForm(forms.Form):
             # For now, keep it simple
         return phone
 
+
+
+class AdvertisingOrderForm(forms.Form):
+    contact_email = forms.EmailField(label='ایمیل تماس', error_messages={'required': 'ایمیل تماس را وارد کنید.', 'invalid': 'نشانی ایمیل معتبر وارد کنید.'}, widget=forms.EmailInput(attrs={'class': 'form-control', 'dir': 'ltr'}))
+    details = forms.CharField(label='توضیحات (اختیاری)', required=False, max_length=2000, error_messages={'max_length': 'توضیحات نباید بیشتر از ۲۰۰۰ کاراکتر باشد.'}, widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'dir': 'auto'}))
+    ad = forms.ModelChoiceField(label='آگهی شما', queryset=Ad.objects.none(), required=False, error_messages={'required': 'آگهی موردنظر خود را انتخاب کنید.', 'invalid_choice': 'یکی از آگهی‌های متعلق به خود را انتخاب کنید.'}, widget=forms.Select(attrs={'class': 'form-select'}))
+
+    def __init__(self, *args, user, package, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['contact_email'].initial = user.email
+        if package.kind == 'pro':
+            self.fields['ad'].required = True
+            self.fields['ad'].queryset = Ad.objects.filter(owner=user).order_by('-created_on')
+        else:
+            del self.fields['ad']

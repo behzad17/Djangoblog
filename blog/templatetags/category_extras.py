@@ -3,7 +3,7 @@ from django.conf import settings
 from django.templatetags.static import static
 import os
 
-from blog.banner_config import get_static_banner_image_stem, get_static_banner_url
+from blog.banner_config import get_static_banner_image_stem, get_static_banner_url, get_static_banner_label
 
 register = template.Library()
 
@@ -160,6 +160,11 @@ def _static_banner_src_for_stem(ad_stem):
 def static_banner_url(slot_id):
     """Return outbound URL for a static banner slot."""
     return get_static_banner_url(slot_id)
+
+
+@register.simple_tag
+def static_banner_label(slot_id):
+    return get_static_banner_label(slot_id)
 
 
 @register.simple_tag

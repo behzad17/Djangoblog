@@ -4,6 +4,9 @@ from django.contrib import messages
 from django.http import Http404
 from django.utils import timezone
 from django.db import models, transaction
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_http_methods
+from django.contrib.auth.models import User
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from ratelimit.decorators import ratelimit
 from blog.decorators import site_verified_required
@@ -11,19 +14,59 @@ from notifications.dispatchers import notify_ad_favorited
 
 from .config.subcategories import SUBCATEGORIES
 from .addresses import address_parts
-from .models import AdCategory, Ad, FavoriteAd, AdComment
-from .forms import AdForm, AdCommentForm, AdFilterForm, ProRequestForm
+from .models import AdCategory, Ad, FavoriteAd, AdComment, AdvertisingPackage, AdvertisingOrder
+from .forms import AdForm, AdCommentForm, AdFilterForm, ProRequestForm, AdvertisingOrderForm
 from .gallery import get_detail_image_context, process_gallery_submission
-from .signals import notify_admin_pro_request
+from .signals import notify_admin_pro_request, notify_admin_advertising_order
 from ads.selectors.directory_search import filter_directory
-from ads.selectors.visibility import list_visible_ads as _visible_ads_queryset
+from ads.selectors.visibility import list_visible_ads as _visible_ads_queryset, list_publicly_visible_pro_ads
+from .advertising import catalogue
 
 SOCIAL_URL_FIELDS = ('instagram_url', 'telegram_url', 'website_url')
 
 
 def pro_ads_landing(request):
     """Marketing page for Peyvand Pro ads (UI only)."""
-    return render(request, 'ads/pro_landing.html')
+    return render(request, 'ads/pro_landing.html', {'pro_packages': AdvertisingPackage.objects.filter(kind='pro', active=True)})
+
+
+
+def advertising_landing(request):
+    example = list_publicly_visible_pro_ads().exclude(slug='').exclude(slug__isnull=True).order_by('-created_on').first()
+    return render(request, 'ads/advertising_landing.html', {'advertising_types': catalogue(), 'example_pro': example})
+
+
+@never_cache
+@login_required
+@site_verified_required
+@ratelimit(key='user', rate='10/h', method='POST', block=True)
+@require_http_methods(['GET', 'POST'])
+def advertising_order(request, package_id):
+    package = get_object_or_404(AdvertisingPackage, pk=package_id, active=True)
+    if package.kind == 'free':
+        return redirect('ads:create_ad')
+    form = AdvertisingOrderForm(request.POST if request.method == 'POST' else None, user=request.user, package=package)
+    if request.method == 'POST' and form.is_valid():
+        with transaction.atomic():
+            User.objects.select_for_update().get(pk=request.user.pk)
+            current = get_object_or_404(AdvertisingPackage.objects.select_for_update(), pk=package_id, active=True)
+            # Require a fresh confirmation if the public tariff changed while editing.
+            if (request.POST.get('quoted_price') != current.price_label or request.POST.get('package_period') != current.period or request.POST.get('package_kind') != current.kind):
+                package = current
+                form = AdvertisingOrderForm(request.POST, user=request.user, package=current)
+                form.is_valid()
+                form.add_error(None, 'تعرفه یا بسته تغییر کرده است. لطفاً اطلاعات جدید را بررسی و دوباره درخواست را ثبت کنید.')
+            else:
+                ad = form.cleaned_data.get('ad')
+                existing = AdvertisingOrder.objects.filter(user=request.user, package=current, ad=ad, status='pending').first()
+                if existing:
+                    messages.info(request, 'درخواست این بسته قبلاً ثبت شده و در انتظار بررسی است.')
+                else:
+                    order = AdvertisingOrder.objects.create(user=request.user, package=current, ad=ad, package_label=f'{current.get_kind_display()} - {current.period}', quoted_price=current.price_label, contact_email=form.cleaned_data['contact_email'], details=form.cleaned_data['details'])
+                    transaction.on_commit(lambda order_id=order.pk: notify_admin_advertising_order(order_id))
+                    messages.success(request, 'درخواست تبلیغات ثبت شد. پس از بررسی ظرفیت و تأیید هزینه، برای هماهنگی پرداخت با شما تماس می‌گیریم.')
+                return redirect('ads:my_ads')
+    return render(request, 'ads/advertising_order.html', {'package': package, 'form': form})
 
 
 def ad_category_list(request):
@@ -531,6 +574,7 @@ def delete_ad(request, slug):
     return render(request, 'ads/delete_ad.html', {'ad': ad})
 
 
+@never_cache
 @login_required
 def my_ads(request):
     """
@@ -560,7 +604,7 @@ def my_ads(request):
         )
         ads = []
 
-    return render(request, "ads/my_ads.html", {"ads": ads})
+    return render(request, "ads/my_ads.html", {"ads": ads, "advertising_orders": AdvertisingOrder.objects.filter(user=request.user)})
 
 
 @login_required

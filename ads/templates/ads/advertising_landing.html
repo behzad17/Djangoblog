@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}تبلیغات در پیوند | تعرفه‌ها و سفارش{% endblock %}
+{% block meta_description %}انواع تبلیغات پیوند برای معرفی کسب‌وکارها و خدمات به ایرانیان سوئد؛ تعرفه آگهی رایگان، Pro، بنر ریسپانسیو، بنر ویژه و اسپانسری.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% versioned_static 'css/advertising-catalogue.css' %}">{% endblock %}
+{% block content %}
+<div class="pv-advertising" dir="rtl">
+  <section class="pv-advertising-hero">
+    <div class="container pv-advertising-hero-inner">
+      <div>
+        <p class="pv-advertising-kicker"><i class="fas fa-bullhorn" aria-hidden="true"></i> فرصت معرفی کسب‌وکار شما</p>
+        <h1>تبلیغات در پیوند</h1>
+        <p>خدمات و کسب‌وکار خود را به جامعه ایرانیان ساکن سوئد معرفی کنید. جایگاه مناسب را انتخاب کنید و با تعرفه شفاف سفارش دهید.</p>
+        <a class="pv-advertising-button" href="#advertising-types">مشاهده انواع تبلیغات و تعرفه‌ها</a>
+        <a class="pv-advertising-button pv-advertising-secondary" href="{% url 'ads:ads_home' %}">مشاهده مشاغل و خدمات</a>
+      </div>
+      <div class="pv-advertising-hero-visual" aria-hidden="true"><i class="fas fa-bullhorn"></i><span>PEYVAND</span><strong>معرفی · ارتباط · همکاری</strong></div>
+    </div>
+  </section>
+  <div class="container pv-advertising-body">
+    <section id="advertising-types" aria-labelledby="advertising-types-heading">
+      <div class="pv-advertising-section-head"><h2 id="advertising-types-heading">پنج نوع تبلیغ، متناسب با نیاز شما</h2><p>همه تعرفه‌ها به کرون سوئد و شامل مالیات (inkl. moms) هستند.</p></div>
+      <div class="pv-advertising-grid">
+      {% for item in advertising_types %}
+        <article class="pv-advertising-card pv-advertising-card--{{ item.key }}" id="advertising-{{ item.key }}" aria-labelledby="advertising-{{ item.key }}-title">
+          <div class="pv-advertising-card-heading"><span class="pv-advertising-icon"><i class="fas {{ item.icon }}" aria-hidden="true"></i></span><div><h3 id="advertising-{{ item.key }}-title">{{ item.title }}</h3><span dir="ltr">{{ item.subtitle }}</span></div></div>
+          <div class="pv-advertising-placement"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><div><strong>محل نمایش</strong><p>{{ item.placement }}</p></div></div>
+          <ul class="pv-advertising-features">{% for feature in item.features %}<li>{{ feature }}</li>{% endfor %}</ul>
+          {% if item.key == 'free' %}
+            <a class="pv-advertising-example" href="{% url 'ads:ads_home' %}">نمونه: فهرست مشاغل و خدمات</a>
+          {% elif item.key == 'pro' %}
+            {% if example_pro %}<a class="pv-advertising-example" href="{% url 'ads:ad_detail' example_pro.slug %}">مشاهده نمونه واقعی آگهی Pro</a>{% endif %}
+            <a class="pv-advertising-example" href="{% url 'ads:pro_landing' %}">مقایسه امکانات Free و Pro</a>
+          {% elif item.key == 'banner' %}
+            <div class="pv-advertising-preview"><img src="{% static 'images/ad-2-compact.jpg' %}" alt="نمونه واقعی بنر افقی Nordic Phoenix" loading="lazy" width="1500" height="425"><a href="{% url 'home' %}">مشاهده جایگاه بنرها در صفحه اول</a></div>
+          {% elif item.key == 'top' %}
+            <div class="pv-advertising-mock" aria-label="نمای شماتیک جایگاه بنر زیر منوی سایت (نمونه چیدمان)"><span>نوار منوی سایت</span><strong>جایگاه بنر ویژه</strong><span>محتوای صفحه اول</span></div>
+          {% else %}
+            <div class="pv-advertising-mock" aria-label="نمای شماتیک پست اسپانسری (نمونه چیدمان)"><strong>تصویر و عنوان پست تبلیغاتی</strong><span>برچسب محتوای اسپانسری</span></div>
+          {% endif %}
+          <div class="pv-advertising-prices"><h4>تعرفه و سفارش</h4>
+            {% for package in item.packages %}
+            <div class="pv-advertising-price"><div><strong>{{ package.price_label }}</strong><small>{{ package.period }}</small></div><a class="pv-advertising-button" href="{% if item.key == 'free' %}{% url 'ads:create_ad' %}{% else %}{% url 'ads:advertising_order' package.pk %}{% endif %}" aria-label="{% if item.key == 'free' %}ثبت آگهی رایگان{% else %}درخواست {{ item.title }}، {{ package.period }}، {{ package.price_label }}{% endif %}">{% if item.key == 'free' %}ثبت رایگان{% else %}درخواست{% endif %}</a></div>
+            {% empty %}<p>فعلاً قابل سفارش نیست.</p>{% endfor %}
+          </div>
+        </article>
+      {% endfor %}
+      </div>
+    </section>
+    <section class="pv-advertising-activation" aria-labelledby="advertising-activation-title">
+      <h2 id="advertising-activation-title">مراحل سفارش و فعال‌سازی</h2>
+      <ol class="pv-advertising-steps"><li><strong>انتخاب بسته</strong><span>نوع و مدت تبلیغ را انتخاب و درخواست خود را ثبت کنید.</span></li><li><strong>هماهنگی و تأیید</strong><span>تیم پیوند ظرفیت، تصویر، لینک و هزینه نهایی را با شما هماهنگ می‌کند.</span></li><li><strong>پرداخت و فعال‌سازی</strong><span>پس از تأیید، هزینه را به حساب زیر واریز کنید. تیم پیوند پس از بررسی پرداخت، تبلیغ را فعال می‌کند.</span></li></ol>
+      <div class="pv-advertising-payment"><div><strong>Bankgiro</strong> <bdi dir="ltr">5046-0641</bdi><span> BJcode · inkl. moms</span></div><p>پیش از تأیید درخواست و ظرفیت جایگاه، هزینه‌ای واریز نکنید. پرداخت آنلاین و تمدید خودکار در این مرحله فعال نیست.</p></div>
+      <a class="pv-advertising-button pv-advertising-secondary" href="mailto:peyvandsw@gmail.com">تماس با تیم پیوند</a>
+      {% if user.is_authenticated %}<a class="pv-advertising-button pv-advertising-secondary" href="{% url 'ads:my_ads' %}">تبلیغات و درخواست‌های من</a>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
