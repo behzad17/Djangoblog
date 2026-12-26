@@ -1,12 +1,14 @@
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import TestCase, override_settings
+from django.core import mail
 from django.urls import reverse
 from django.template.loader import render_to_string
 
 from ads.models import AdvertisingOrder, AdvertisingPackage
 from ads.tests import AdsTestMixin
+from ads.signals import notify_admin_advertising_order, notify_admin_pro_request
 from blog.banner_config import get_static_banner_url
 
 
@@ -123,3 +125,24 @@ class AdvertisingCatalogueTests(AdsTestMixin, TestCase):
         self.client.force_login(self.owner)
         self.assertEqual(self.client.get(reverse('admin:ads_advertisingpackage_changelist')).status_code, 200)
         self.assertEqual(self.client.get(reverse('admin:ads_advertisingorder_changelist')).status_code, 200)
+
+
+
+@override_settings(ADMIN_EMAIL='unrelated@example.invalid', DEFAULT_FROM_EMAIL='sender@example.invalid', EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend', ADMIN_NOTIFICATION_ENABLED=True)
+class AdvertisingEmailRecipientTests(AdsTestMixin, TestCase):
+    def test_ad_notifications_use_dedicated_peyvand_inbox(self):
+        ad = self._create_ad('new-ad-dedicated-inbox', is_approved=False)
+        notify_admin_pro_request(ad)
+        notify_admin_advertising_order(123)
+        self.assertEqual(len(mail.outbox), 3)
+        for email in mail.outbox:
+            self.assertEqual(email.to, ['peyvandsw@gmail.com'])
+            self.assertEqual(email.from_email, 'sender@example.invalid')
+        self.assertIn('/admin/ads/advertisingorder/123/change/', mail.outbox[-1].body)
+
+    @override_settings(ADMIN_NOTIFICATION_ENABLED=False)
+    def test_disabled_notifications_still_send_nothing(self):
+        ad = self._create_ad('new-ad-disabled-inbox', is_approved=False)
+        notify_admin_pro_request(ad)
+        notify_admin_advertising_order(123)
+        self.assertEqual(len(mail.outbox), 0)

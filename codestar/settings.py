@@ -311,6 +311,8 @@ else:
 
 # Admin notification settings
 ADMIN_EMAIL = os.getenv('ADMIN_EMAIL', DEFAULT_FROM_EMAIL)
+# Advertising enquiries and ad moderation go to Peyvand's dedicated inbox.
+ADVERTISING_EMAIL = 'peyvandsw@gmail.com'
 ADMIN_NOTIFICATION_ENABLED = os.getenv('ADMIN_NOTIFICATION_ENABLED', 'True').lower() in ('true', '1', 'yes')
 
 SOCIALACCOUNT_EMAIL_VERIFICATION = 'none'  # Google emails are already verified, but we still require site verification
