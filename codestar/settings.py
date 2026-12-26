@@ -316,7 +316,10 @@ ADVERTISING_EMAIL = 'peyvandsw@gmail.com'
 ADMIN_NOTIFICATION_ENABLED = os.getenv('ADMIN_NOTIFICATION_ENABLED', 'True').lower() in ('true', '1', 'yes')
 
 SOCIALACCOUNT_EMAIL_VERIFICATION = 'none'  # Google emails are already verified, but we still require site verification
-SOCIALACCOUNT_AUTO_SIGNUP = True  # Automatically create account on social login
+# New social accounts must complete the form and explicitly accept the terms.
+# Existing connected accounts can continue signing in normally.
+SOCIALACCOUNT_AUTO_SIGNUP = False
+SOCIALACCOUNT_FORMS = {"signup": "accounts.forms.PeyvandSocialSignupForm"}
 SOCIALACCOUNT_QUERY_EMAIL = True  # Request email from social providers
 # Auto-connect social accounts by email: automatically link Google account to existing user with same email
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = True  # Enable email-based authentication for social accounts

@@ -1,22 +1,43 @@
-{% extends "socialaccount/base.html" %}
-
+{% extends "base.html" %}
 {% load i18n %}
 
-{% block head_title %}{% trans "Signup" %}{% endblock head_title %}
+{% block head_title %}تکمیل ثبت‌نام{% endblock %}
 
 {% block content %}
-    <h1>{% trans "Sign Up" %}</h1>
-
-<p>{% blocktrans with provider_name=account.get_provider.name site_name=site.name %}You are about to use your {{provider_name}} account to login to
-{{site_name}}. As a final step, please complete the following form:{% endblocktrans %}</p>
-
-<form class="signup" id="signup_form" method="post" action="{% url 'socialaccount_signup' %}">
-  {% csrf_token %}
-  {{ form.as_p }}
-  {% if redirect_field_value %}
-  <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
-  {% endif %}
-  <button type="submit">{% trans "Sign Up" %} &raquo;</button>
-</form>
-
-{% endblock content %}
+<div class="container my-5" lang="fa" dir="rtl">
+  <div class="row justify-content-center">
+    <div class="col-lg-5 col-md-7">
+      <div class="card login-card">
+        <div class="card-body p-4">
+          <h1 class="h4 text-center mb-3">تکمیل ثبت‌نام با {{ account.get_provider.name }}</h1>
+          <p>برای ایجاد حساب کاربری در پیوند، اطلاعات زیر را بررسی و قوانین را بپذیرید.</p>
+          <form class="signup" id="signup_form" method="post" action="{% url 'socialaccount_signup' %}">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            {% for field in form %}
+              {% if field.name != 'accept_terms' and field.name != 'terms_version' %}
+                {% if field.is_hidden %}
+                  {{ field }}
+                {% else %}
+                  <div class="mb-3">
+                    {{ field.label_tag }} {{ field }}
+                    {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+                    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                  </div>
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+            {% include 'includes/terms_acceptance_field.html' %}
+            {% if redirect_field_value %}
+              <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+            {% endif %}
+            <button type="submit" class="btn btn-signup w-100">ثبت‌نام</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

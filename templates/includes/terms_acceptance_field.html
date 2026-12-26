@@ -1,0 +1,20 @@
+<div class="mb-3" dir="rtl">
+  <p class="mb-2 small">
+    <a href="{% url 'terms' %}" target="_blank" rel="noopener">قوانین و مقررات (Användarvillkor)</a>
+    ·
+    <a href="{% url 'integritetspolicy' %}" target="_blank" rel="noopener">سیاست حریم خصوصی</a>
+  </p>
+  <div class="form-check">
+    {{ form.accept_terms }}
+    <label class="form-check-label" for="{{ form.accept_terms.id_for_label }}">
+      {{ form.accept_terms.label }} <span class="text-danger">*</span>
+    </label>
+  </div>
+  {% if form.accept_terms.errors %}
+    <div class="text-danger small mt-1" role="alert">{{ form.accept_terms.errors }}</div>
+  {% endif %}
+  {{ form.terms_version }}
+  {% if form.terms_version.errors %}
+    <div class="text-danger small mt-1" role="alert">{{ form.terms_version.errors }}</div>
+  {% endif %}
+</div>

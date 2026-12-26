@@ -42,6 +42,8 @@ class UserProfile(models.Model):
         blank=True,
         help_text="When site verification was completed"
     )
+    terms_accepted_version = models.CharField(max_length=32, blank=True, default="")
+    terms_accepted_at = models.DateTimeField(null=True, blank=True)
     welcome_email_sent = models.BooleanField(
         default=False,
         help_text="Whether the welcome email has been sent to this user"

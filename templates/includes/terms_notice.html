@@ -1,4 +1,4 @@
-{% if request.resolver_match.url_name != 'terms' and request.resolver_match.url_name != 'integritetspolicy' %}
+{% if not user.is_authenticated and request.resolver_match.url_name != 'terms' and request.resolver_match.url_name != 'integritetspolicy' %}
 <aside id="terms-notice" class="terms-notice" aria-labelledby="terms-notice-title" hidden>
   <button type="button" class="terms-notice__close" data-terms-dismiss="dismissed" aria-label="بستن پیام / Stäng meddelandet">×</button>
   <h2 id="terms-notice-title" class="terms-notice__title" lang="fa" dir="rtl">با قوانین پیوند آشنا شوید</h2>
