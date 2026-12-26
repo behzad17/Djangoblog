@@ -350,32 +350,74 @@
   }
 }
 
+/* Homepage hero only: deeper contact shadows and a more noticeable lift.
+ * Keep the existing six-card grid, dimensions, and artwork unchanged. */
 .homepage .hero-cta-cards-container .premium-cta-card {
-  box-shadow: 0 5px 15px rgba(43, 71, 114, 0.22);
+  box-shadow:
+    0 3px 7px rgba(5, 38, 89, 0.26),
+    0 10px 24px rgba(5, 38, 89, 0.30);
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .homepage .hero-cta-cards-container .premium-cta-card:focus-visible {
-  box-shadow: 0 8px 20px rgba(43, 71, 114, 0.28);
+  z-index: 2;
+  outline: 3px solid #5483b3;
+  outline-offset: 4px;
+  box-shadow:
+    0 6px 12px rgba(5, 38, 89, 0.30),
+    0 18px 34px rgba(5, 38, 89, 0.40);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .homepage .hero-cta-cards-container .premium-cta-card:focus-visible {
-    transform: translateY(-4px);
-  }
-
-  .homepage .hero-cta-cards-container .premium-cta-card:active {
-    transform: translateY(2px);
+/* Leave space for the shadow inside the hero's existing overflow clipping. */
+@media (min-width: 768px) {
+  .homepage .hero-cta-cards-container {
+    padding-bottom: 1.25rem;
   }
 }
 
 @media (hover: hover) {
   .homepage .hero-cta-cards-container .premium-cta-card:hover {
-    box-shadow: 0 8px 20px rgba(43, 71, 114, 0.28);
+    z-index: 2;
+    box-shadow:
+      0 6px 12px rgba(5, 38, 89, 0.30),
+      0 18px 34px rgba(5, 38, 89, 0.40);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .homepage .hero-cta-cards-container .premium-cta-card:focus-visible:not(:active) {
+    transform: translateY(-9px) scale(1.035);
+  }
+
+  .homepage .hero-cta-cards-container .premium-cta-card:active {
+    transform: translateY(2px) scale(0.96);
   }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .homepage .hero-cta-cards-container .premium-cta-card:hover:not(:active) {
-    transform: translateY(-4px);
+    transform: translateY(-9px) scale(1.035);
+  }
+}
+
+/* Preserve the stronger static shadow and keyboard focus without motion. */
+@media (prefers-reduced-motion: reduce) {
+  .homepage .hero-cta-cards-container .premium-cta-card,
+  .homepage .hero-cta-cards-container .premium-cta-card:hover,
+  .homepage .hero-cta-cards-container .premium-cta-card:focus-visible,
+  .homepage .hero-cta-cards-container .premium-cta-card:active,
+  .homepage .hero-cta-cards-container .premium-cta-card__media,
+  .homepage .hero-cta-cards-container .premium-cta-card__icon i,
+  .homepage .hero-cta-cards-container .premium-cta-card__action-chevron {
+    transform: none;
+    transition: none;
+  }
+
+  .homepage .hero-cta-cards-container .premium-cta-card:is(:hover, :focus-visible) .premium-cta-card__media,
+  .homepage .hero-cta-cards-container .premium-cta-card:is(:hover, :focus-visible) .premium-cta-card__icon i,
+  .homepage .hero-cta-cards-container .premium-cta-card:is(:hover, :focus-visible) .premium-cta-card__action-chevron {
+    transform: none;
   }
 }
