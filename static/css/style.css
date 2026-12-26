@@ -7429,6 +7429,13 @@ body .container nav[aria-label="breadcrumb"] {
   gap: 1rem;
 }
 
+/* Use the available height in the desktop card without increasing mobile footer height. */
+.footer-wide .footer-mobile-social {
+  flex-direction: column;
+  flex: 1;
+  gap: 0.625rem;
+}
+
 .footer-mobile .footer-mobile-social-btn,
 .footer-wide .footer-mobile-social-btn {
   display: inline-flex;
