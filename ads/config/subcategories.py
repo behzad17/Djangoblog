@@ -87,8 +87,20 @@ SUBCATEGORIES = {
         "hotels": "هتل و اقامت", "travel-agencies": "آژانس مسافرتی", "tours": "تور و گردش شهری",
     },
     "leisure": {
-        "sports": "باشگاه و ورزش", "arts": "هنر و سرگرمی",
+        "sports": "باشگاه و ورزش",
+        "coaching": "مربیگری و آموزش ورزشی",
+        "swimming": "استخر و شنا",
+        "family-entertainment": "شهربازی و تفریح خانوادگی",
+        "outdoor-recreation": "تفریح و فعالیت در فضای باز",
+    },
+    "arts-culture": {
+        "visual-arts": "نقاشی و هنرهای تجسمی",
+        "music": "موسیقی و آموزش موسیقی",
+        "performing-arts": "تئاتر، اپرا و هنرهای نمایشی",
+        "museums-galleries": "موزه و گالری",
         "photography": "عکاسی و فیلم‌برداری",
+        "art-education": "آموزش و کارگاه‌های هنری",
+        "literature-culture": "ادبیات و فعالیت‌های فرهنگی",
     },
     "ngmnh-o-rohh": {
         "iranian-associations": "انجمن‌های ایرانی", "local-associations": "انجمن‌های محلی",
