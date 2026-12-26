@@ -9,7 +9,7 @@
     {% if link.cover_image %}
     <img
       class="related-rec__image"
-      src="{{ link.cover_image.url }}"
+      {% responsive_image_attrs link.cover_image "link" %}
       alt=""
       loading="lazy"
       decoding="async"

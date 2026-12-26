@@ -4,8 +4,8 @@
 {% load ads_extras %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/ad-detail-contact.css' %}?v={% now 'U' %}" />
-<link rel="stylesheet" href="{% static 'css/ad-gallery.css' %}?v={% now 'U' %}" />
+<link rel="stylesheet" href="{% versioned_static 'css/ad-detail-contact.css' %}" />
+<link rel="stylesheet" href="{% versioned_static 'css/ad-gallery.css' %}" />
 {% endblock extra_css %}
 
 {% block content %}
@@ -446,6 +446,6 @@
 
 {% block extras %}
 {% if ad_show_gallery_lightbox %}
-<script src="{% static 'js/ad-gallery-lightbox.js' %}?v={% now 'U' %}" defer></script>
+<script src="{% versioned_static 'js/ad-gallery-lightbox.js' %}" defer></script>
 {% endif %}
 {% endblock extras %}

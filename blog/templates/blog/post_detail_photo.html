@@ -23,7 +23,7 @@
 <meta name="twitter:image" content="{% if post.featured_image and 'placeholder' not in post.featured_image.url|default:'' %}{% if post.featured_image.url|slice:':4' == 'http' %}{{ post.featured_image.url }}{% else %}https://{{ request.get_host }}{{ post.featured_image.url }}{% endif %}{% else %}https://{{ request.get_host }}{% static 'images/brand/peyvand-social-preview.png' %}{% endif %}" />
 {% endblock social_meta %}
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/related_content.css' %}?v={% now 'U' %}" />
+<link rel="stylesheet" href="{% versioned_static 'css/related_content.css' %}" />
 {% endblock extra_css %}
 {% block content %}
 <!-- Photo Hero Section - Full Width Image (1–3 images) -->

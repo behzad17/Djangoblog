@@ -18,21 +18,21 @@
                 <img
                   src="{% static 'images/default.jpg' %}"
                   alt="{{ post.title }}"
-                  class="event-card-image"
+                  class="event-card-image" loading="lazy" decoding="async"
                 />
                 {% else %}
                 <img
-                  src="{{ post.featured_image.url }}"
+                  {% responsive_image_attrs post.featured_image "event" %}
                   alt="{{ post.title }}"
                   class="event-card-image"
-                  onerror="this.onerror=null; this.src='{% static 'images/default.jpg' %}';"
+                  onerror="this.onerror=null; this.removeAttribute('srcset'); this.src='{% static 'images/default.jpg' %}';" loading="lazy" decoding="async"
                 />
                 {% endif %}
               {% else %}
               <img
                 src="{% static 'images/default.jpg' %}"
                 alt="{{ post.title }}"
-                class="event-card-image"
+                class="event-card-image" loading="lazy" decoding="async"
               />
               {% endif %}
             </div>

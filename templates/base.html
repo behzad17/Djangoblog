@@ -86,28 +86,28 @@
     />
 
     <!-- Shabnam Font - Persian/Farsi web font (loaded first for optimal rendering) -->
-    <link rel="stylesheet" href="{% static 'css/fonts.css' %}?v={% now 'U' %}" />
+    <link rel="stylesheet" href="{% versioned_static 'css/fonts.css' %}" />
     
     <!-- Vazir Font - For brand logo Persian text (local implementation) -->
-    <link rel="stylesheet" href="{% static 'css/vazirfont.css' %}?v={% now 'U' %}" />
+    <link rel="stylesheet" href="{% versioned_static 'css/vazirfont.css' %}" />
     
     <!-- Color Design Tokens - Load before style.css for proper cascade -->
-    <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v={% now 'U' %}" />
+    <link rel="stylesheet" href="{% versioned_static 'css/tokens.css' %}" />
     
     <!-- Utility Classes - Load before style.css for proper cascade -->
-    <link rel="stylesheet" href="{% static 'css/utilities.css' %}?v={% now 'U' %}" />
+    <link rel="stylesheet" href="{% versioned_static 'css/utilities.css' %}" />
     
     <!-- Custom CSS - Site-specific styles -->
     <link
       rel="stylesheet"
-      href="{% static 'css/style.css' %}?v={% now 'U' %}"
+      href="{% versioned_static 'css/style.css' %}"
     />
     <link
       rel="stylesheet"
-      href="{% static 'css/components/hero-section-internal.css' %}?v={% now 'U' %}"
+      href="{% versioned_static 'css/components/hero-section-internal.css' %}"
     />
     <!-- Bidi (RTL/LTR) CSS - Directional support -->
-    <link rel="stylesheet" href="{% static 'css/bidi.css' %}?v={% now 'U' %}" />
+    <link rel="stylesheet" href="{% versioned_static 'css/bidi.css' %}" />
     
     <link rel="stylesheet" href="{% static 'css/components/terms-notice.css' %}?v=20261101-light1" />
 
@@ -577,9 +577,9 @@
       defer
     ></script>
     <!-- Custom JavaScript -->
-    <script src="{% static 'js/script.js' %}?v={% now 'U' %}" defer></script>
+    <script src="{% versioned_static 'js/script.js' %}" defer></script>
     {% if user.is_authenticated %}
-    <script src="{% static 'js/notifications.js' %}?v={% now 'U' %}" defer></script>
+    <script src="{% versioned_static 'js/notifications.js' %}" defer></script>
     {% endif %}
     <script src="{% static 'js/terms-notice.js' %}?v=20261024" defer></script>
     <!-- Additional JavaScript Block - For child templates -->

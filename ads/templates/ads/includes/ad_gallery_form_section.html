@@ -36,7 +36,7 @@
           >
             <div class="ad-gallery-card__frame">
               <img
-                src="{{ gallery_image.image.url }}"
+                {% responsive_image_attrs gallery_image.image "avatar" %}
                 alt="تصویر گالری {{ forloop.counter }}"
                 class="ad-gallery-card__media ad-gallery-existing-thumb"
               >

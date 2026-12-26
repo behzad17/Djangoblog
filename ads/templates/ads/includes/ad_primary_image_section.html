@@ -15,7 +15,7 @@
     </label>
     {% if ad and ad.image %}
     <div class="mb-2">
-      <img src="{{ ad.image.url }}" alt="{{ ad.title }}" class="img-thumbnail ad-form-primary-preview">
+      <img {% responsive_image_attrs ad.image "card" %} alt="{{ ad.title }}" class="img-thumbnail ad-form-primary-preview">
       <p class="small text-muted mt-1">تصویر فعلی</p>
     </div>
     {% endif %}

@@ -7,4 +7,6 @@ class BlogConfig(AppConfig):
     
     def ready(self):
         """Import signals when app is ready."""
+        import cloudinary
+        cloudinary.config(secure=True)
         import blog.signals  # noqa

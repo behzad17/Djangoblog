@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/ad-gallery.css' %}?v={% now 'U' %}" />
+<link rel="stylesheet" href="{% versioned_static 'css/ad-gallery.css' %}" />
 {% endblock extra_css %}
 {% block content %}
 <div class="container py-4">
@@ -167,7 +167,7 @@
 
 {% block extras %}
 <script src="{% static 'js/ad-subcategory-field.js' %}" defer></script>
-<script src="{% static 'js/ad-form-image-guidance.js' %}?v={% now 'U' %}" defer></script>
-<script src="{% static 'js/ad-gallery-form.js' %}?v={% now 'U' %}" defer></script>
+<script src="{% versioned_static 'js/ad-form-image-guidance.js' %}" defer></script>
+<script src="{% versioned_static 'js/ad-gallery-form.js' %}" defer></script>
 {% endblock extras %}
 

@@ -7,12 +7,12 @@
   >
     {% if post.featured_image and post.featured_image.public_id != "placeholder" %}
       <img
-        src="{{ post.featured_image.url }}"
+        {% responsive_image_attrs post.featured_image "tiny" %}
         alt="{{ post.title }}"
         class="post-card__image-el{% if post.pinned %} post-card__image-el--pinned{% endif %}"
         loading="lazy"
         data-fallback="{% static 'images/default.jpg' %}"
-        onerror="this.onerror=null; this.src=this.dataset.fallback;"
+        onerror="this.onerror=null; this.removeAttribute('srcset'); this.src=this.dataset.fallback;"
       />
     {% else %}
       <img

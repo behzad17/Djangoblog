@@ -8,8 +8,8 @@
       <li>
         <a class="mobile-latest-posts__card" href="{{ post.get_absolute_url }}">
           {% if post.featured_image and 'placeholder' not in post.featured_image.url %}
-          <img src="{{ post.featured_image.url }}" alt="" width="64" height="64" loading="lazy" decoding="async"
-               data-fallback="{% static 'images/default.jpg' %}" onerror="this.onerror=null; this.src=this.dataset.fallback;" />
+          <img {% responsive_image_attrs post.featured_image "mobile_thumb" %} alt="" width="64" height="64" loading="lazy" decoding="async"
+               data-fallback="{% static 'images/default.jpg' %}" onerror="this.onerror=null; this.removeAttribute('srcset'); this.src=this.dataset.fallback;" />
           {% else %}
           <img src="{% static 'images/default.jpg' %}" alt="" width="64" height="64" loading="lazy" />
           {% endif %}

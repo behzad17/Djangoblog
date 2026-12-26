@@ -3,12 +3,13 @@
 {% block title %}پیوند؛ شبکه اجتماعی ایرانیانِ سوئد{% endblock title %}
 {% block meta_description %}جامعه آنلاین ایرانیانِ مقیم سوئد - خواندن، نوشتن، مشارکت و تعلق. جدیدترین پست‌ها و مطالب تخصصی{% endblock meta_description %}
 {% block extra_css %}
+<link rel="preload" as="image" href="{% static 'images/heroback-home.webp' %}" media="(min-width: 768px)" />
 <link rel="stylesheet" href="{% static 'css/components/homepage-useful-links.css' %}?v=20261106-soft-amber1" />
-<link rel="stylesheet" href="{% static 'css/components/homepage-entry-cards.css' %}?v={% now 'U' %}" />
+<link rel="stylesheet" href="{% versioned_static 'css/components/homepage-entry-cards.css' %}" />
 <link rel="stylesheet" href="{% static 'css/components/homepage-latest-posts.css' %}?v=20261116-posts-background" />
-<link rel="stylesheet" href="{% static 'css/components/premium-cta-card.css' %}?v={% now 'U' %}" />
+<link rel="stylesheet" href="{% versioned_static 'css/components/premium-cta-card.css' %}" />
 <link rel="stylesheet" href="{% static 'css/components/homepage-pro-ads.css' %}?v=aligned-hero-grid" />
-<link rel="stylesheet" href="{% static 'css/components/homepage-discussions-rotator.css' %}?v={% now 'U' %}" />
+<link rel="stylesheet" href="{% versioned_static 'css/components/homepage-discussions-rotator.css' %}" />
 <link rel="stylesheet" href="{% static 'css/components/homepage-compact-banners.css' %}?v=20261107-mobile-gutters" />
 <link rel="stylesheet" href="{% static 'css/components/homepage-content-width.css' %}?v=20261226-event-heading-rtl" />
 <link rel="stylesheet" href="{% static 'css/components/homepage-service-photos.css' %}?v=20261118-strong-gradient" />
@@ -31,7 +32,7 @@
             decoding="async"
             fetchpriority="high"
             loading="eager"
-            onerror="this.onerror=null; this.src='{% static 'images/hero-mobile.png' %}';"
+            onerror="this.onerror=null; this.removeAttribute('srcset'); this.src='{% static 'images/hero-mobile.png' %}';"
           />
         </div>
       </div>
@@ -114,12 +115,12 @@
                 />
                 {% else %}
                 <img
-                  src="{{ post.featured_image.url }}"
+                  {% responsive_image_attrs post.featured_image "tiny" %}
                   alt="{{ post.title }}"
                   class="popular-post-image"
                   loading="lazy"
                   data-fallback="{% static 'images/default.jpg' %}"
-                  onerror="this.onerror=null; this.src=this.dataset.fallback;"
+                  onerror="this.onerror=null; this.removeAttribute('srcset'); this.src=this.dataset.fallback;"
                 />
                 {% endif %} {% else %}
                 <img
@@ -179,12 +180,12 @@
                 />
                 {% else %}
                 <img
-                  src="{{ post.featured_image.url }}"
+                  {% responsive_image_attrs post.featured_image "tiny" %}
                   alt="{{ post.title }}"
                   class="popular-post-image"
                   loading="lazy"
                   data-fallback="{% static 'images/default.jpg' %}"
-                  onerror="this.onerror=null; this.src=this.dataset.fallback;"
+                  onerror="this.onerror=null; this.removeAttribute('srcset'); this.src=this.dataset.fallback;"
                 />
                 {% endif %} {% else %}
                 <img
@@ -228,5 +229,5 @@
 {% endblock %}
 
 {% block extras %}
-<script src="{% static 'js/homepage-discussions-rotator.js' %}?v={% now 'U' %}" defer></script>
+<script src="{% versioned_static 'js/homepage-discussions-rotator.js' %}" defer></script>
 {% endblock extras %}

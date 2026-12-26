@@ -19,7 +19,7 @@
           {% if ad.image %}
           <div class="text-center mb-3">
             <img
-              src="{{ ad.image.url }}"
+              {% responsive_image_attrs ad.image "card" %}
               alt="{{ ad.title }}"
               class="img-thumbnail"
               style="max-height: 200px;"

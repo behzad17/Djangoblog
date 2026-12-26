@@ -33,6 +33,7 @@ def cloudinary_delivery_url(image_value, *, width=None, height=None, crop=None):
         from cloudinary.utils import cloudinary_url
 
         options = {
+            "secure": True,
             "fetch_format": "auto",
             "quality": "auto",
         }
@@ -42,6 +43,8 @@ def cloudinary_delivery_url(image_value, *, width=None, height=None, crop=None):
             options["height"] = height
         if crop:
             options["crop"] = crop
+        if callable(getattr(image_value, "build_url", None)):
+            return image_value.build_url(**options)
         url, _ = cloudinary_url(public_id, **options)
         return url
     except Exception as exc:
