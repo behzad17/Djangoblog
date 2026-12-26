@@ -24,3 +24,16 @@ class TestCollaborateView(TestCase):
             response,
             'Collaboration request received! I endeavour to respond within 2 working days.',
         )
+
+
+class MemberGuideAdAccessTests(TestCase):
+    def test_public_guide_describes_current_ad_access(self):
+        response = self.client.get(reverse("member_guide"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "جزئیات کامل آگهی‌های Pro منتشرشده")
+        self.assertContains(response, "برای ثبت پست، نظر، آگهی یا سؤال از متخصص")
+        self.assertContains(response, "جزئیات آگهی‌های Pro منتشرشده نیازی به ورود ندارد.")
+        self.assertContains(response, "صفحه جزئیات عمومی ندارند.")
+        self.assertContains(response, "بدون ثبت‌نام یا ورود نیز قابل مشاهده است.")
+        self.assertNotContains(response, "جزئیات آگهی فقط برای کاربران ثبت‌نام‌کرده")
+        self.assertNotContains(response, "جزئیات آگهی‌ها نمایش داده می‌شود")
