@@ -1,8 +1,8 @@
 {% load static %}
+<div class="homepage-pro-card-item" role="listitem">
 <a
   href="{% url 'ads:ad_detail' ad.slug %}"
   class="homepage-pro-card"
-  role="listitem"
   title="{{ ad.title }}"
 >
   <span class="homepage-pro-card__media">
@@ -38,3 +38,4 @@
     {% endif %}
   </span>
 </a>
+</div>

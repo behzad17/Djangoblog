@@ -211,10 +211,12 @@ class AdCommentForm(forms.ModelForm):
     """
     honeypot = forms.CharField(
         required=False,
+        label='',
         widget=forms.TextInput(attrs={
             'autocomplete': 'off',
             'tabindex': '-1',
             'aria-hidden': 'true',
+            'hidden': True,
             'style': 'position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;'
         })
     )
@@ -236,12 +238,18 @@ class AdCommentForm(forms.ModelForm):
             'body': 'نظر',
             'honeypot': '',
         }
+        error_messages = {
+            'body': {
+                'required': 'نظر نمی‌تواند خالی باشد.',
+                'max_length': 'نظر نمی‌تواند بیشتر از ۲۰۰۰ کاراکتر باشد.',
+            }
+        }
 
     def clean_honeypot(self):
         """Detect bot submissions via honeypot field."""
         data = self.cleaned_data.get('honeypot')
         if data:
-            raise ValidationError("Bot detected.")
+            raise ValidationError("ارسال نظر معتبر نیست.", code="spam_detected")
         return data
     
     def clean_body(self):

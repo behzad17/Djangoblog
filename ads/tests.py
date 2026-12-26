@@ -368,7 +368,7 @@ class AdCommentFormTests(AdsTestMixin, TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "Honeypot")
         self.assertContains(response, 'name="honeypot"')
-        self.assertContains(response, "ad-comment-form__honeypot")
+        self.assertContains(response, '<div class="ad-comment-form__honeypot" hidden aria-hidden="true" inert>')
 
     def test_honeypot_rejects_bot_submission(self):
         ad = self._create_ad("comment-bot-pro", plan="pro")

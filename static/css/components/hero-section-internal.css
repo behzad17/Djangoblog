@@ -84,3 +84,17 @@
     min-height: 340px;
   }
 }
+
+/* A light, high-contrast backing for descriptions over the skyline.
+   Only the event and AskMe landing-page descriptions opt into this class. */
+.hero-section--internal .hero-description-panel {
+  box-sizing: border-box;
+  background-color: rgba(248, 252, 255, 0.94);
+  color: #2b4772 !important;
+  border: 1px solid rgba(125, 160, 202, 0.45);
+  border-radius: 12px;
+  padding: clamp(0.65rem, 1.4vw, 1rem) clamp(0.8rem, 2vw, 1.4rem);
+  box-shadow: 0 3px 12px rgba(43, 71, 114, 0.08);
+  text-shadow: none;
+  overflow-wrap: anywhere;
+}

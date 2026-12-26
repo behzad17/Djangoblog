@@ -65,9 +65,11 @@
           </div>
 
           <!-- Regular Signup Form -->
+          {% language "fa" %}
           <form
             class="signup"
             id="signup_form"
+            lang="fa"
             method="post"
             action="{% url 'account_signup' %}"
           >
@@ -136,6 +138,7 @@
               {% trans "ثبت‌نام" %}
             </button>
           </form>
+          {% endlanguage %}
 
           <!-- Help Links -->
           <div class="text-center">

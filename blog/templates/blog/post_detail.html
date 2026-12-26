@@ -375,7 +375,10 @@
             action="{{ post.get_absolute_url }}"
             class="mt-2"
           >
-            {{ comment_form | crispy }}
+            {{ comment_form.body|as_crispy_field }}
+            <div class="comment-form__honeypot" hidden aria-hidden="true" inert>
+              {{ comment_form.honeypot }}
+            </div>
             {% csrf_token %}
             <button
               id="submitButton"

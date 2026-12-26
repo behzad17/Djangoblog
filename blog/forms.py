@@ -249,10 +249,12 @@ class CommentForm(forms.ModelForm):
     """
     honeypot = forms.CharField(
         required=False,
+        label='',
         widget=forms.TextInput(attrs={
             'autocomplete': 'off',
             'tabindex': '-1',
             'aria-hidden': 'true',
+            'hidden': True,
             'style': 'position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;'
         })
     )
@@ -262,13 +264,19 @@ class CommentForm(forms.ModelForm):
         model = Comment
         fields = ('body', 'honeypot')
         widgets = {
-            'body': forms.Textarea(attrs={'rows': 5, 'style': 'height:100px;'})
+            'body': forms.Textarea(attrs={
+                'rows': 5,
+                'style': 'height:100px;',
+                'placeholder': 'نظر خود را بنویسید...',
+            })
         }
+        labels = {'body': 'نظر'}
+        error_messages = {'body': {'required': 'لطفاً متن نظر خود را بنویسید.'}}
 
     def clean_honeypot(self):
         data = self.cleaned_data.get('honeypot')
         if data:
-            raise ValidationError("Bot detected.")
+            raise ValidationError("ارسال نظر معتبر نیست.", code="spam_detected")
         return data
     
     def clean_body(self):
