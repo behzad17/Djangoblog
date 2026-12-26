@@ -1,4 +1,4 @@
-from django.db.models import Count, Q, Case, When, IntegerField
+from django.db.models import Count, Q
 from django.shortcuts import (
     render,
     get_object_or_404,
@@ -20,7 +20,6 @@ from .forms import CommentForm, PostForm
 from .event_search import filter_events, monthly_calendar
 from .event_schedule import EVENT_TYPES, EVENT_LANGUAGES, EVENT_COSTS
 from related_links.selectors.related import get_related_links
-from related_links.models import UsefulLinkCategory
 from community.selectors.discussions import list_latest_discussions
 from .utils import (
     track_page_view,
@@ -28,11 +27,10 @@ from .utils import (
     get_category_overview_rows,
     get_community_statistics,
     get_upcoming_events,
-    get_specialist_posts_queryset,
 )
 from .decorators import site_verified_required
 from .rate_limits import post_creation_ip_rate, post_creation_user_rate
-from ads.models import AdCategory, FavoriteAd
+from ads.models import FavoriteAd
 from ads.homepage_pro_ads import get_homepage_pro_ad_groups
 from django.utils import timezone
 from notifications.weekly_digest import (
@@ -41,176 +39,21 @@ from notifications.weekly_digest import (
 )
 
 
-class PostList(generic.ListView):
-    """
-    A view that displays a list of published blog posts.
+class PostList(generic.TemplateView):
+    """Homepage dashboard, not a paginated feed.
 
-    This view inherits from Django's generic ListView and displays posts
-    that have been published (status=1). It includes a count of approved
-    comments for each post.
+    The homepage displays the newest post per category, upcoming events,
+    community counters, Pro ads and recent discussions. The old all-post feed,
+    directory grids and specialist sidebar were removed from the template;
+    loading those querysets on every request needlessly queried the database.
+    Category and specialist pages continue to use their existing views.
     """
+
     template_name = "blog/index.html"
-    paginate_by = 24
 
-    def get_queryset(self):
-        """
-        Returns a queryset of published posts with comment counts.
-        Posts are ordered with pinned posts first, then by creation date (newest first).
-        Excludes posts with empty/null slugs to prevent NoReverseMatch errors.
-        """
-        return (
-            Post.objects.filter(status=1, is_deleted=False)
-            .exclude(slug='')
-            .exclude(slug__isnull=True)
-            .select_related('category')
-            .annotate(
-                comment_count=Count(
-                    'comments', filter=Q(comments__approved=True)
-                ),
-                pinned_order=Case(
-                    When(pinned=True, then=0),
-                    default=1,
-                    output_field=IntegerField(),
-                ),
-            )
-            .order_by('pinned_order', '-created_on')
-        )
-    
     def get_context_data(self, **kwargs):
-        """
-        Add categories and popular posts to the context for display in template.
-        Also reorders posts so pinned posts appear in the second slot of each row.
-        """
-        try:
-            # Ensure object_list is set before calling super()
-            if not hasattr(self, 'object_list'):
-                self.object_list = self.get_queryset()
-            # Base context (includes pagination from Django's ListView)
-            # This gives us page_obj with correct pagination info for ALL posts
-            context = super().get_context_data(**kwargs)
-        except Exception as e:
-            # If there's an error, log it and return minimal context
-            import logging
-            logger = logging.getLogger(__name__)
-            logger.error(f"Error in PostList.get_context_data: {e}", exc_info=True)
-            # Return minimal context to prevent 500 error
-            context = {
-                'object_list': Post.objects.none(),
-                'page_obj': None,
-                'is_paginated': False,
-                'categories': Category.objects.all().order_by('name'),
-                'popular_posts': [],
-                'featured_post': None,
-                'upcoming_events': [],
-                'homepage_pro_ads': [],
-                'latest_discussions': [],
-                'homepage_useful_link_categories': [],
-                'homepage_business_categories': [],
-            }
-            return context
+        context = super().get_context_data(**kwargs)
 
-        # Get the paginated page object from Django's ListView
-        page_obj = context.get('page_obj')
-        if not page_obj:
-            # Fallback if pagination didn't work
-            page_size = self.paginate_by
-            page_number = int(self.request.GET.get('page', 1))
-            paginator = Paginator(self.get_queryset(), page_size)
-            page_obj = paginator.get_page(page_number)
-            context['page_obj'] = page_obj
-            context['is_paginated'] = page_obj.has_other_pages()
-
-        page_size = self.paginate_by
-        page_number = page_obj.number
-        rows_per_page = page_size // 4  # 6 rows for 24 items
-        row_start = (page_number - 1) * rows_per_page + 1
-        row_end = row_start + rows_per_page - 1
-
-        # Get posts from the current page (already paginated by Django)
-        page_posts = list(page_obj.object_list)
-        
-        # On page 2+, exclude pinned posts from display (they only appear on page 1)
-        # On page 1, we'll handle pinned posts separately
-        if page_number == 1:
-            # Separate pinned and regular posts from the current page
-            regular_posts = [p for p in page_posts if not p.pinned]
-        else:
-            # Page 2+: Exclude pinned posts from display
-            regular_posts = [p for p in page_posts if not p.pinned]
-
-        # Pinned posts logic: ONLY on page 1, in specified rows
-        pinned_by_row = {}
-        pinned_fallback = []
-        
-        # Only process pinned posts on page 1
-        if page_number == 1:
-            # IMPORTANT:
-            # Use ONLY pinned posts that are already in the current paginated page.
-            # This keeps pagination and displayed posts consistent and guarantees
-            # we don't "lose" any posts from the first page when inserting pinned ones.
-            pinned_qs = [p for p in page_posts if getattr(p, "pinned", False)]
-            
-            for p in pinned_qs:
-                if p.pinned_row and row_start <= p.pinned_row <= row_end and p.pinned_row not in pinned_by_row:
-                    # Pin to specific row on page 1
-                    pinned_by_row[p.pinned_row] = p
-                elif not p.pinned_row:
-                    # No specific row - add to fallback for page 1 only
-                    pinned_fallback.append(p)
-
-        # Compose rows of 4, placing pinned (targeted row) into column 1; if missing, use fallback pinned, else regular
-        merged = []
-        fb_idx = 0
-        r_idx = 0
-        current_row_number = row_start
-        while len(merged) < page_size and (r_idx < len(regular_posts) or (page_number == 1 and (fb_idx < len(pinned_fallback) or current_row_number in pinned_by_row))):
-            row = []
-            for col in range(4):
-                if col == 1:
-                    # Column 1: Try pinned post first (only on page 1)
-                    if page_number == 1 and current_row_number in pinned_by_row:
-                        row.append(pinned_by_row[current_row_number])
-                    elif page_number == 1 and fb_idx < len(pinned_fallback):
-                        row.append(pinned_fallback[fb_idx])
-                        fb_idx += 1
-                    else:
-                        # Use regular post
-                        if r_idx < len(regular_posts):
-                            row.append(regular_posts[r_idx])
-                            r_idx += 1
-                        else:
-                            break
-                else:
-                    # Columns 2, 3, 4: Always use regular posts
-                    if r_idx < len(regular_posts):
-                        row.append(regular_posts[r_idx])
-                        r_idx += 1
-                    else:
-                        break
-            merged.extend(row)
-            current_row_number += 1
-            if len(merged) >= page_size:
-                break
-
-        # Replace object_list with reordered data, but keep the original page_obj for pagination
-        # The page_obj from Django's ListView has the correct pagination info for ALL posts
-        context['object_list'] = merged
-        context['post_list'] = merged
-        # page_obj and is_paginated are already set correctly by Django's ListView
-        # They reference the full queryset, not our reordered list
-
-        try:
-            context['homepage_useful_link_categories'] = list(
-                UsefulLinkCategory.objects.filter(is_active=True)
-            )
-        except Exception:
-            context['homepage_useful_link_categories'] = []
-
-        context['homepage_business_categories'] = list(
-            AdCategory.objects.all().order_by('display_order', 'name')
-        )
-
-        # Category overview rows and expert posts
         try:
             context['category_overview_rows'] = get_category_overview_rows()
         except Exception:
@@ -243,21 +86,6 @@ class PostList(generic.ListView):
             context['latest_discussions'] = list(list_latest_discussions()[:5])
         except Exception:
             context['latest_discussions'] = []
-
-        try:
-            expert_posts_qs = get_specialist_posts_queryset()
-            context['popular_posts'] = expert_posts_qs[:10]
-
-            # Featured post for hero section (most recent post from experts content section)
-            featured_post = expert_posts_qs.first()
-            context['featured_post'] = featured_post
-        except Exception as e:
-            # If there's an error, set defaults
-            import logging
-            logger = logging.getLogger(__name__)
-            logger.error(f"Error fetching expert posts: {e}", exc_info=True)
-            context['popular_posts'] = []
-            context['featured_post'] = None
 
         return context
 
