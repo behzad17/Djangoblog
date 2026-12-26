@@ -45,3 +45,21 @@ class HeroAndFooterTests(TestCase):
         self.assertContains(homepage, sentence, count=2)
         self.assertContains(homepage, "سیاست حفظ حریم خصوصی")
         self.assertContains(homepage, "شرایط و قوانین")
+
+    def test_footer_about_link_is_not_duplicated_on_desktop(self):
+        homepage = self.client.get(reverse("home"))
+        page = homepage.content.decode()
+        desktop = page.split('<div class="footer-wide d-none d-md-block">', 1)[1]
+        desktop_quick_links = desktop.split("لینک‌های سریع", 1)[1].split("</ul>", 1)[0]
+        self.assertNotIn("درباره ما", desktop_quick_links)
+        self.assertIn("درباره پیوند", desktop)
+        self.assertIn(
+            f'<a href="{reverse("about")}" class="footer-wide-about-link">درباره ما</a>',
+            desktop,
+        )
+        mobile = page.split('<div class="footer-mobile d-md-none">', 1)[1]
+        mobile_quick_links = mobile.split("لینک‌های سریع", 1)[1].split("</ul>", 1)[0]
+        # Mobile has no separate about card, so its only about link stays.
+        self.assertIn(f'<a href="{reverse("about")}">درباره ما</a>', mobile_quick_links)
+        self.assertIn("تبلیغات در پیوند", desktop_quick_links)
+        self.assertIn("شرایط و قوانین", desktop_quick_links)
