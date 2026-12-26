@@ -11,9 +11,9 @@
 {% block content %}
 <!-- Hero Section -->
 <section
-  class="hero-section{% if ad.plan != 'pro' %} hero-section--internal{% endif %} text-white mb-4"
+  class="hero-section{% if not ad.has_full_details %} hero-section--internal{% endif %} text-white mb-4"
   style="
-    background: {% if ad.plan == 'pro' %}#d4e5f5 !important{% else %}#7da0ca{% endif %};
+    background: {% if ad.has_full_details %}#d4e5f5 !important{% else %}#7da0ca{% endif %};
     padding: 1.5rem 0;
   "
 >
@@ -46,7 +46,7 @@
 
           {% include 'ads/includes/ad_detail_image_section.html' %}
 
-          {% if ad.plan == 'pro' and ad.short_description.strip %}
+          {% if ad.has_full_details and ad.short_description.strip %}
           <section class="ad-short-description mt-3" aria-labelledby="ad-short-description-title">
             <h2 id="ad-short-description-title">معرفی کوتاه</h2>
             <p dir="auto">{{ ad.short_description }}</p>
@@ -69,7 +69,7 @@
           
           <!-- Contact/Location Information -->
           {% if ad.city or location.visiting or location.postal or location.note or ad.phone or ad.instagram_url or ad.telegram_url or ad.website_url %}
-          <div class="ad-contact-card mt-4{% if ad.plan == 'pro' %} ad-contact-card--pro{% endif %}">
+          <div class="ad-contact-card mt-4{% if ad.has_full_details %} ad-contact-card--pro{% endif %}">
             <h2 class="ad-contact-card__title">
               <i class="fas fa-info-circle" aria-hidden="true"></i>
               اطلاعات تماس و موقعیت
@@ -283,7 +283,7 @@
           </div>
           
           <!-- Pro Request Section -->
-          {% if user.is_authenticated and ad.owner == user and ad.plan == 'free' and not ad.pro_requested %}
+          {% if user.is_authenticated and ad.owner == user and not ad.has_full_details and not ad.pro_requested %}
           <div class="mt-4 d-flex align-items-center justify-content-center">
             <button 
               type="button" 
@@ -301,11 +301,11 @@
               درخواست Pro شما ثبت شده است. به زودی با شما تماس می‌گیریم.
             </div>
           </div>
-          {% elif user.is_authenticated and ad.owner == user and ad.plan == 'pro' %}
+          {% elif user.is_authenticated and ad.owner == user and ad.has_full_details %}
           <div class="mt-4">
             <div class="alert alert-success text-center">
               <i class="fas fa-crown ms-2"></i>
-              این تبلیغ شما Pro است.
+              {% if ad.is_editorial %}معرفی مستقل پیوند{% else %}این آگهی شما Pro است. <a href="{% url 'ads:advertising_landing' %}#advertising-featured">درخواست ویژه یا تمدید Pro</a>{% endif %}
             </div>
           </div>
           {% endif %}
@@ -313,7 +313,7 @@
       </div>
 
       <!-- Pro Request Modal -->
-      {% if user.is_authenticated and ad.owner == user and ad.plan == 'free' and not ad.pro_requested %}
+      {% if user.is_authenticated and ad.owner == user and not ad.has_full_details and not ad.pro_requested %}
       <div class="modal fade" id="proRequestModal" tabindex="-1" aria-labelledby="proRequestModalLabel" aria-hidden="true">
         <div class="modal-dialog">
           <div class="modal-content">
@@ -449,3 +449,4 @@
 <script src="{% versioned_static 'js/ad-gallery-lightbox.js' %}" defer></script>
 {% endif %}
 {% endblock extras %}
+

@@ -19,7 +19,7 @@
   </section>
   <div class="container pv-advertising-body">
     <section id="advertising-types" aria-labelledby="advertising-types-heading">
-      <div class="pv-advertising-section-head"><h2 id="advertising-types-heading">پنج نوع تبلیغ، متناسب با نیاز شما</h2><p>همه تعرفه‌ها به کرون سوئد و شامل مالیات (inkl. moms) هستند.</p></div>
+      <div class="pv-advertising-section-head"><h2 id="advertising-types-heading">انواع تبلیغ، متناسب با نیاز شما</h2><p>همه تعرفه‌ها به کرون سوئد و شامل مالیات (inkl. moms) هستند.</p></div>
       <div class="pv-advertising-grid">
       {% for item in advertising_types %}
         <article class="pv-advertising-card pv-advertising-card--{{ item.key }}" id="advertising-{{ item.key }}" aria-labelledby="advertising-{{ item.key }}-title">
@@ -31,6 +31,7 @@
           {% elif item.key == 'pro' %}
             {% if example_pro %}<a class="pv-advertising-example" href="{% url 'ads:ad_detail' example_pro.slug %}">مشاهده نمونه واقعی آگهی Pro</a>{% endif %}
             <a class="pv-advertising-example" href="{% url 'ads:pro_landing' %}">مقایسه امکانات Free و Pro</a>
+          {% elif item.key == 'featured' %}<a class="pv-advertising-example" href="#advertising-pro">ابتدا آگهی Pro فعال داشته باشید</a>
           {% elif item.key == 'banner' %}
             <div class="pv-advertising-preview"><img src="{% static 'images/ad-2-compact.jpg' %}" alt="نمونه واقعی بنر افقی Nordic Phoenix" loading="lazy" width="1500" height="425"><a href="{% url 'home' %}">مشاهده جایگاه بنرها در صفحه اول</a></div>
           {% elif item.key == 'top' %}
@@ -41,7 +42,7 @@
           <div class="pv-advertising-prices"><h4>تعرفه و سفارش</h4>
             {% for package in item.packages %}
             <div class="pv-advertising-price"><div><strong>{{ package.price_label }}</strong><small>{{ package.period }}</small></div><a class="pv-advertising-button" href="{% if item.key == 'free' %}{% url 'ads:create_ad' %}{% else %}{% url 'ads:advertising_order' package.pk %}{% endif %}" aria-label="{% if item.key == 'free' %}ثبت آگهی رایگان{% else %}درخواست {{ item.title }}، {{ package.period }}، {{ package.price_label }}{% endif %}">{% if item.key == 'free' %}ثبت رایگان{% else %}درخواست{% endif %}</a></div>
-            {% empty %}<p>فعلاً قابل سفارش نیست.</p>{% endfor %}
+            {% empty %}{% if item.key == "featured" %}<p>تعرفه پس از بررسی ظرفیت اعلام می‌شود.</p><a class="pv-advertising-button" href="mailto:peyvandsw@gmail.com?subject=Featured%20Pro">درخواست آگهی ویژه</a>{% else %}<p>فعلاً قابل سفارش نیست.</p>{% endif %}{% endfor %}
           </div>
         </article>
       {% endfor %}
@@ -57,3 +58,4 @@
   </div>
 </div>
 {% endblock %}
+

@@ -26,7 +26,7 @@
     />
     {% endif %}
     <span class="homepage-pro-card__badge">
-      <i class="fas fa-crown ms-1" aria-hidden="true"></i>Pro
+      <i class="fas fa-crown ms-1" aria-hidden="true"></i>{% if ad.is_currently_featured %}ویژه{% else %}Pro{% endif %}
     </span>
   </span>
   <span class="homepage-pro-card__body">
@@ -39,3 +39,4 @@
   </span>
 </a>
 </div>
+

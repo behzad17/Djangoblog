@@ -12,12 +12,13 @@
     <p class="small text-muted mb-1">
       {{ ad.category.name }}{% if ad.subcategory_label %} · {{ ad.subcategory_label }}{% endif %}
     </p>
+    {% if ad.is_editorial %}<span class="badge bg-secondary mb-2">معرفی پیوند</span>{% elif ad.is_currently_featured %}<span class="badge bg-warning text-dark mb-2">ویژه</span>{% elif ad.is_paid_pro %}<span class="badge bg-primary mb-2">Pro</span>{% endif %}
     {% if ad.city %}
     <p class="small mb-3"><i class="fas fa-map-marker-alt ms-1" aria-hidden="true"></i><bdi>{{ ad.city }}</bdi></p>
     {% else %}
     <p class="small text-muted mb-3">شهر ثبت نشده</p>
     {% endif %}
-    {% if ad.plan == 'pro' or user.is_authenticated and ad.owner_id == user.id %}
+    {% if ad.has_full_details or user.is_authenticated and ad.owner_id == user.id %}
     <a href="{% url 'ads:ad_detail' ad.slug %}" class="btn btn-sm btn-primary mt-auto stretched-link"
        aria-label="مشاهده جزئیات {{ ad.title }}">مشاهده جزئیات</a>
     {% elif ad.target_url and ad.url_approved %}
@@ -28,3 +29,4 @@
     {% endif %}
   </div>
 </article>
+

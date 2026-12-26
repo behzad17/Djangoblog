@@ -20,7 +20,7 @@ Production uses **Heroku Scheduler** add-on (one-off dynos). There is no Celery 
 
 ### 1. Ad expiration warnings (daily)
 
-Warns ad owners **7 days before** `end_date`.
+Warns ad owners **7 and 1 days before** publication, Pro or Featured expiration. The existing daily job downgrades expired Pro to Free without deleting content and clears expired featured status. Public selectors enforce expiry immediately even before the job. The same daily command also sends a deduplicated in-app reminder to review contact details every 180 days without a review.
 
 | Field | Value |
 |---|---|
@@ -112,3 +112,4 @@ Add a separate daily job in the existing Heroku Scheduler for `djangoblog17` aft
 heroku run python manage.py send_event_notifications --dry-run -a djangoblog17
 ```
 Optional `--user-id=123` scopes both live and dry-run to one account. No notification is sent for no matching weekend events. The page itself works even before this scheduler is configured.
+

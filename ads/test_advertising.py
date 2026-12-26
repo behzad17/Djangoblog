@@ -25,7 +25,7 @@ class AdvertisingCatalogueTests(AdsTestMixin, TestCase):
     def test_seeded_catalogue_prices_and_placement(self):
         response = self.client.get(reverse('ads:advertising_landing'))
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(AdvertisingPackage.objects.count(), 9)
+        self.assertEqual(AdvertisingPackage.objects.count(), 10)
         self.assertContains(response, 'صفحه اول پیوند و صفحات جزئیات مطالب و رویدادها')
         self.assertContains(response, '2,200 کرون')
         self.assertContains(response, '1,899 کرون')
@@ -146,3 +146,4 @@ class AdvertisingEmailRecipientTests(AdsTestMixin, TestCase):
         notify_admin_pro_request(ad)
         notify_admin_advertising_order(123)
         self.assertEqual(len(mail.outbox), 0)
+

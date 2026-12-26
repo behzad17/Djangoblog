@@ -14,7 +14,7 @@ from notifications.dispatchers import notify_ad_favorited
 
 from .config.subcategories import SUBCATEGORIES
 from .addresses import address_parts
-from .models import AdCategory, Ad, FavoriteAd, AdComment, AdvertisingPackage, AdvertisingOrder
+from .models import AdCategory, Ad, FavoriteAd, AdComment, AdvertisingPackage, AdvertisingOrder, AdRevision
 from .forms import AdForm, AdCommentForm, AdFilterForm, ProRequestForm, AdvertisingOrderForm
 from .gallery import get_detail_image_context, process_gallery_submission
 from .signals import notify_admin_pro_request, notify_admin_advertising_order
@@ -96,7 +96,7 @@ def ad_category_list(request):
 
     page = None
     if query or city or selected_listing is not None:
-        ordered_results = results.order_by("-is_currently_featured", "priority_value", "-created_on", "-pk")
+        ordered_results = results.order_by("listing_rank", "priority_value", "-created_on", "-pk")
         page = Paginator(ordered_results, 24).get_page(request.GET.get("page"))
 
     return render(
@@ -138,143 +138,20 @@ def ad_list_by_category(request, category_slug):
     else:
         selected_subcategory = ""
 
-    # Get filter parameters
-    selected_city = request.GET.get('city', '')
-    sort_order = request.GET.get('sort', 'newest')
-    
-    # Apply city filter if provided
-    if selected_city:
-        all_ads = all_ads.filter(city__iexact=selected_city)
-    
-    # Get unique cities for dropdown (from ads in this category)
-    available_cities = Ad.objects.filter(
-        is_active=True,
-        is_approved=True,
-        category=category
-    ).exclude(city__isnull=True).exclude(city='').values_list('city', flat=True).distinct().order_by('city')
-    
-    # Create filter form
-    filter_form = AdFilterForm(
-        initial={
-            'city': selected_city,
-            'subcategory': selected_subcategory,
-            'sort': sort_order,
-        },
-        city_choices=list(available_cities),
-        subcategory_choices=subcategory_choices,
-    )
-    
-    # Note: Sort order is handled by _visible_ads_queryset() which orders by featured status first,
-    # then by priority, then by created_on. For "oldest" sort, we'd need to modify the ordering,
-    # but since featured ads should always appear first, we'll keep the current behavior
-    # and only change the created_on ordering for non-featured ads if needed.
-    # For simplicity, we'll keep the default ordering (newest first) for now.
-    # If sort_order == 'oldest', we could reverse the created_on order, but this would
-    # conflict with featured ads logic. We'll implement a simpler approach:
-    # - Keep featured ads first (always)
-    # - For normal ads, apply sort order
-    
-    # Separate featured and normal ads
-    featured_ads = [ad for ad in all_ads if ad.is_currently_featured]
-    normal_ads = [ad for ad in all_ads if not ad.is_currently_featured]
-    
-    # Apply sort to normal ads if requested (featured ads always stay first)
-    if sort_order == 'oldest':
-        # Sort normal ads by oldest first (reverse created_on order)
-        normal_ads = sorted(normal_ads, key=lambda x: x.created_on)
-    
-    # Get page number
-    page_number = request.GET.get('page', 1)
-    try:
-        page_number = int(page_number)
-    except (ValueError, TypeError):
-        page_number = 1
-    
-    ads_per_page = 39
-    
-    if page_number == 1:
-        # Page 1: Featured ads first (up to 39), then fill with normal ads
-        page_ads = []
-        
-        # Add featured ads (up to 39)
-        featured_count = min(len(featured_ads), ads_per_page)
-        page_ads.extend(featured_ads[:featured_count])
-        
-        # Fill remaining slots with normal ads
-        remaining_slots = ads_per_page - len(page_ads)
-        if remaining_slots > 0:
-            page_ads.extend(normal_ads[:remaining_slots])
-        
-        # Calculate pagination for normal ads (excluding featured)
-        # Total normal ads that need pagination (skip the ones shown on page 1)
-        normal_ads_for_pagination = normal_ads[remaining_slots:]
-        
-        # Create paginator for remaining normal ads - Django Paginator handles unlimited pages automatically
-        # It will create as many pages as needed (no limit - supports 2x39, 3x39, 4x39, etc.)
-        paginator = Paginator(normal_ads_for_pagination, ads_per_page)
-        total_pages = 1 + paginator.num_pages  # Page 1 + remaining pages (unlimited)
-        
-        context = {
-            "category": category,
-            "ads": page_ads,
-            "page_obj": None,  # Custom pagination, not using page_obj
-            "is_paginated": total_pages > 1,
-            "has_previous": False,
-            "has_next": paginator.num_pages > 0,
-            "previous_page_number": None,
-            "next_page_number": 2 if paginator.num_pages > 0 else None,
-            "current_page": 1,
-            "total_pages": total_pages,
-            "filter_form": filter_form,
-            "selected_city": selected_city,
-            "sort_order": sort_order,
-        }
-    else:
-        # Page 2+: Only normal ads
-        # Skip the normal ads that were shown on page 1
-        featured_count = min(len(featured_ads), ads_per_page)
-        remaining_slots = ads_per_page - featured_count
-        normal_ads_for_pagination = normal_ads[remaining_slots:]
-        
-        # Paginate normal ads - Django Paginator automatically handles unlimited pages
-        # It will create as many pages as needed based on total ads (no limit)
-        paginator = Paginator(normal_ads_for_pagination, ads_per_page)
-        
-        # Adjust page number (page 2 in URL = page 1 in paginator, page 3 = paginator page 2, etc.)
-        paginator_page_number = page_number - 1
-        
-        try:
-            page_obj = paginator.page(paginator_page_number)
-        except EmptyPage:
-            # Page number is out of range, redirect to last valid page
-            page_obj = paginator.page(paginator.num_pages)
-            paginator_page_number = paginator.num_pages
-            page_number = 1 + paginator.num_pages  # Adjust page_number to match
-        except PageNotAnInteger:
-            # Invalid page number, show first page of normal ads (page 2)
-            page_obj = paginator.page(1)
-            paginator_page_number = 1
-            page_number = 2  # Adjust page_number to match
-        
-        # Total pages = 1 (page 1 with featured) + paginator pages
-        total_pages = 1 + paginator.num_pages
-        
-        context = {
-            "category": category,
-            "ads": list(page_obj.object_list),
-            "page_obj": page_obj,
-            "is_paginated": total_pages > 1,
-            "has_previous": page_number > 1,
-            "has_next": page_number < total_pages,
-            "previous_page_number": page_number - 1 if page_number > 1 else None,
-            "next_page_number": page_number + 1 if page_number < total_pages else None,
-            "current_page": page_number,
-            "total_pages": total_pages,
-            "filter_form": filter_form,
-            "selected_city": selected_city,
-            "sort_order": sort_order,
-        }
-    
+    selected_city = request.GET.get("city", "")
+    sort_order = request.GET.get("sort", "newest")
+    all_ads, available_cities = filter_directory(all_ads, "", selected_city)
+    filter_form = AdFilterForm(initial={"city": selected_city, "subcategory": selected_subcategory, "sort": sort_order}, city_choices=available_cities, subcategory_choices=subcategory_choices)
+    date_order = "created_on" if sort_order == "oldest" else "-created_on"
+    page = Paginator(all_ads.order_by("listing_rank", "priority_value", date_order, "pk"), 39).get_page(request.GET.get("page"))
+    context = {
+        "category": category, "ads": page.object_list, "page_obj": page,
+        "is_paginated": page.has_other_pages(), "has_previous": page.has_previous(),
+        "has_next": page.has_next(), "previous_page_number": page.previous_page_number() if page.has_previous() else None,
+        "next_page_number": page.next_page_number() if page.has_next() else None,
+        "current_page": page.number, "total_pages": page.paginator.num_pages,
+        "filter_form": filter_form, "selected_city": selected_city, "sort_order": sort_order,
+    }
     context.update({
         "has_subcategories": bool(subcategory_choices),
         "selected_subcategory": selected_subcategory,
@@ -316,7 +193,7 @@ def ad_detail(request, slug):
     if not is_owner:
         if not _visible_ads_queryset().filter(pk=ad.pk).exists():
             return _ad_unavailable(request)
-        if ad.plan != 'pro':
+        if not ad.has_full_details:
             if request.method in ("GET", "HEAD"):
                 return redirect(ad.get_public_url())
             raise Http404("Free ads do not have public detail pages.")
@@ -350,7 +227,7 @@ def ad_detail(request, slug):
     # Determine if user can request Pro upgrade
     can_request_pro = False
     if request.user.is_authenticated and ad.owner == request.user:
-        if ad.plan == 'free' and not ad.pro_requested:
+        if not ad.has_full_details and not ad.pro_requested:
             can_request_pro = True
     
     # Handle POST request
@@ -369,7 +246,7 @@ def ad_detail(request, slug):
                 return redirect('ads:ad_detail', slug=slug)
             
             # Check if already Pro
-            if ad.plan == 'pro':
+            if ad.has_full_details:
                 messages.info(request, 'این تبلیغ قبلاً Pro است.')
                 return redirect('ads:ad_detail', slug=slug)
             
@@ -509,6 +386,16 @@ def edit_ad(request, slug):
         }
         form = AdForm(request.POST, request.FILES, instance=ad)
         if form.is_valid():
+            if ad.is_approved:
+                from django.core.exceptions import ValidationError
+                from .revisions import stage_revision
+                try:
+                    revision = stage_revision(form.save(commit=False), form, request.POST, request.FILES)
+                except ValidationError as error:
+                    form.add_error(None, error)
+                    return render(request, "ads/edit_ad.html", {"form": form, "ad": ad, "gallery_images": list(ad.gallery_images.all())})
+                messages.success(request, "ویرایش ثبت شد؛ نسخه فعلی تا تأیید مدیر منتشر می‌ماند.")
+                return redirect("ads:my_ads")
             with transaction.atomic():
                 ad = form.save(commit=False)
                 social_urls_changed = any(
@@ -594,6 +481,7 @@ def my_ads(request):
             .exclude(slug__isnull=True)
             .exclude(slug='')
             .select_related("category", "owner")
+            .annotate(pending_revision=models.Exists(AdRevision.objects.filter(ad_id=models.OuterRef("pk"), status="pending")))
             .order_by("-created_on")
         )
     except Exception as exc:  # Defensive: prevent unexpected DB errors from causing 500
@@ -665,7 +553,7 @@ def delete_ad_comment(request, slug, comment_id):
 
     is_owner = ad.owner_id == request.user.id
     if not is_owner:
-        if ad.plan != 'pro':
+        if not ad.has_full_details:
             raise Http404(
                 "Free ads do not have detail pages. Only Pro ads can be viewed in detail."
             )
@@ -691,3 +579,4 @@ def delete_ad_comment(request, slug, comment_id):
 
 
 # Create your views here.
+

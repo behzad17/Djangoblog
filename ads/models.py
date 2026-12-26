@@ -5,6 +5,7 @@ from cloudinary.models import CloudinaryField
 from django.urls import reverse
 from django.utils.text import slugify
 from django.utils import timezone
+from ads.commercial_time import STOCKHOLM, sweden_today
 
 from .addresses import ADDRESS_HELP, POSTAL_HELP, is_swedish_address, is_visiting_address
 from .config.subcategories import SUBCATEGORIES
@@ -194,6 +195,22 @@ class Ad(models.Model):
         help_text="Ad plan type: Free or Pro",
     )
 
+    is_editorial = models.BooleanField(default=False, verbose_name="معرفی مستقل پیوند")
+    pro_until = models.DateField(null=True, blank=True, help_text="Last day of Pro benefits; publication dates are independent.")
+    pro_started_at = models.DateTimeField(null=True, blank=True)
+    featured_from = models.DateTimeField(null=True, blank=True)
+    last_reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    @property
+    def is_paid_pro(self):
+        return not self.is_editorial and self.plan == "pro" and (
+            self.pro_until is None or self.pro_until >= sweden_today()
+        )
+
+    @property
+    def has_full_details(self):
+        return self.is_editorial or self.is_paid_pro
+
     # Pro Request Fields
     pro_requested = models.BooleanField(
         default=False,
@@ -242,6 +259,8 @@ class Ad(models.Model):
         """
         Automatically generate a unique slug from the title if not set.
         """
+        if self.plan == "pro" and not self.is_editorial and not self.pro_started_at:
+            self.pro_started_at = timezone.now()
         if not self.slug:
             base_slug = slugify(self.title)
             slug = base_slug
@@ -254,7 +273,7 @@ class Ad(models.Model):
 
     def get_public_url(self):
         """Return the appropriate public destination for the ad's plan."""
-        if self.plan == "pro":
+        if self.has_full_details:
             return reverse("ads:ad_detail", args=[self.slug])
         # Free ads have no public detail page. Use the exact listing (not a
         # title search, which can match duplicates or change after editing).
@@ -267,7 +286,7 @@ class Ad(models.Model):
         if not (self.is_active and self.is_approved and self.url_approved):
             return False
 
-        today = timezone.now().date()
+        today = sweden_today()
         if self.start_date and today < self.start_date:
             return False
         if self.end_date and today > self.end_date:
@@ -278,7 +297,7 @@ class Ad(models.Model):
         """
         Check if the ad is currently featured (is_featured=True and featured_until is in future or null).
         """
-        if not self.is_featured:
+        if not self.is_featured or not self.is_paid_pro or (self.featured_from and self.featured_from > timezone.now()):
             return False
         if self.featured_until is None:
             return True
@@ -455,6 +474,8 @@ class AdvertisingPackage(models.Model):
 
     @property
     def price_label(self):
+        if self.kind == 'featured' and not self.price:
+            return 'پس از هماهنگی'
         if self.max_price is not None and self.max_price != self.price:
             return f'{self.price:,} تا {self.max_price:,} کرون'
         return f'{self.price:,} کرون' if self.price else 'رایگان'
@@ -483,3 +504,21 @@ class AdvertisingOrder(models.Model):
 
     def __str__(self):
         return f'{self.package_label} — #{self.pk}'
+
+
+class AdRevision(models.Model):
+    """Pending owner edit; the published Ad remains unchanged until approval."""
+    ad = models.ForeignKey(Ad, on_delete=models.CASCADE, related_name="revisions")
+    data = models.JSONField(default=dict)
+    image = CloudinaryField("revision_image", null=True, blank=True)
+    gallery_order = models.JSONField(default=list)
+    gallery_delete = models.JSONField(default=list)
+    created_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=10, choices=[("pending", "در انتظار بررسی"), ("approved", "تأیید"), ("rejected", "رد")], default="pending")
+
+    def __str__(self):
+        return f"{self.ad.title} — {self.get_status_display()}"
+
+class AdRevisionImage(models.Model):
+    revision = models.ForeignKey(AdRevision, on_delete=models.CASCADE, related_name="uploads")
+    image = CloudinaryField("revision_gallery")

@@ -64,6 +64,7 @@
           </p>
           
           <!-- Approval Status -->
+          {% if ad.pending_revision %}<p class="badge bg-warning text-dark">ویرایش جدید در انتظار تأیید؛ نسخه قبلی منتشر است.</p>{% endif %}
           <div class="mb-2">
             {% if ad.is_approved and ad.url_approved and ad.is_active %}
             <span class="badge bg-success">
@@ -86,21 +87,22 @@
 
           <!-- Plan Status -->
           <div class="mb-2">
-            {% if ad.plan == 'pro' %}
+            {% if ad.has_full_details %}
             <span class="badge bg-warning text-dark">
-              <i class="fas fa-crown ms-1"></i>Pro
+              <i class="fas fa-crown ms-1"></i>{% if ad.is_editorial %}معرفی پیوند{% else %}Pro{% endif %}
             </span>
             {% else %}
             <span class="badge bg-secondary">
               <i class="fas fa-tag ms-1"></i>Free
             </span>
             {% endif %}
+            {% if ad.is_paid_pro %}<div class="small mt-2">پایان Pro: {{ ad.pro_until|default:"بدون تاریخ پایان" }}{% if ad.is_currently_featured %} · ویژه تا {{ ad.featured_until|date:"Y-m-d H:i" }}{% endif %}</div><a href="{% url 'ads:advertising_landing' %}#advertising-featured">درخواست ویژه</a> · <a href="{% url 'ads:advertising_landing' %}#advertising-pro">تمدید Pro</a>{% endif %}
             {% if ad.pro_requested %}
             <span class="badge bg-info">
               <i class="fas fa-clock ms-1"></i>درخواست Pro ثبت شده
             </span>
             {% endif %}
-            {% if ad.plan == 'free' and not ad.pro_requested %}
+            {% if not ad.has_full_details and not ad.pro_requested %}
             <p class="mb-0 mt-2">
               <a href="{% url 'ads:pro_landing' %}" class="text-muted ads-pro-context-link">امکانات تبلیغ Pro را ببینید</a>
             </p>
@@ -145,4 +147,5 @@
   {% endif %}
 </div>
 {% endblock content %}
+
 

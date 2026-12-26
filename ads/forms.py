@@ -358,8 +358,12 @@ class AdvertisingOrderForm(forms.Form):
     def __init__(self, *args, user, package, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['contact_email'].initial = user.email
-        if package.kind == 'pro':
+        if package.kind in ('pro', 'featured'):
             self.fields['ad'].required = True
-            self.fields['ad'].queryset = Ad.objects.filter(owner=user).order_by('-created_on')
+            self.fields['ad'].queryset = Ad.objects.filter(owner=user, is_editorial=False).order_by('-created_on')
+            if package.kind == 'featured':
+                from .selectors.visibility import paid_pro_q
+                self.fields['ad'].queryset = self.fields['ad'].queryset.filter(paid_pro_q())
         else:
             del self.fields['ad']
+
