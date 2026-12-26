@@ -11,7 +11,7 @@
 {% block content %}
 <!-- Hero Section -->
 <section
-  class="hero-section hero-section--internal text-white mb-4"
+  class="hero-section{% if ad.plan != 'pro' %} hero-section--internal{% endif %} text-white mb-4"
   style="
     background: #7da0ca;
     padding: 1.5rem 0;
