@@ -18,6 +18,8 @@ def create_slug_from_persian(text):
         'خدمات اداری و اجتماعی': 'social-zendegi',
         'خدمات شغلی و حرفه‌ای': 'work-services',
         'رفاه و سرگرمی': 'leisure',
+        'ورزش و سرگرمی': 'leisure',
+        'هنر و فرهنگ': 'arts-culture',
         'رستوران، کافه و مواد غذایی': 'food-restaurant',
         'خدمات پزشکی و سلامت': 'health-welfare',
         'بهداشت و زیبایی': 'beauty-appliances',
