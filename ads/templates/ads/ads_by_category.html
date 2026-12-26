@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 {% block extra_css %}
+<link rel="stylesheet" href="{% versioned_static 'css/components/directory-glass-badges.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/directory-search-panel.css' %}?v=3">
 {% endblock extra_css %}
 {% block content %}

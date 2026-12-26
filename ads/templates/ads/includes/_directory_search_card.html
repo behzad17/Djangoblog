@@ -12,7 +12,7 @@
     <p class="small text-muted mb-1">
       {{ ad.category.name }}{% if ad.subcategory_label %} · {{ ad.subcategory_label }}{% endif %}
     </p>
-    {% if ad.is_editorial %}<span class="badge bg-secondary mb-2">معرفی پیوند</span>{% elif ad.is_currently_featured %}<span class="badge bg-warning text-dark mb-2">ویژه</span>{% elif ad.is_paid_pro %}<span class="badge bg-primary mb-2">Pro</span>{% endif %}
+    {% if ad.is_editorial %}<span class="directory-glass-badge directory-glass-badge--inline mb-2">معرفی پیوند</span>{% elif ad.is_currently_featured %}<span class="directory-glass-badge directory-glass-badge--featured directory-glass-badge--inline mb-2">ویژه</span>{% elif ad.is_paid_pro %}<span class="directory-glass-badge directory-glass-badge--inline mb-2">Pro</span>{% endif %}
     {% if ad.city %}
     <p class="small mb-3"><i class="fas fa-map-marker-alt ms-1" aria-hidden="true"></i><bdi>{{ ad.city }}</bdi></p>
     {% else %}

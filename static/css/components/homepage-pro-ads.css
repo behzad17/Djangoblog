@@ -130,16 +130,17 @@
   max-width: calc(100% - 0.8rem);
   box-sizing: border-box;
   padding: 0.15rem 0.42rem;
-  border: 1px solid rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.45);
   border-radius: 999px;
   font-size: 0.68rem;
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
   color: #181818;
-  background: rgba(255, 255, 255, 0.56);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
+  background: rgba(255, 255, 255, 0.34);
+  text-shadow: 0 0 1px #fff, 0 0 3px rgba(255, 255, 255, 0.95), 0 1px 2px #fff;
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
   box-shadow: 0 1px 5px rgba(0, 0, 0, 0.15);
   pointer-events: none;
 }
@@ -147,8 +148,8 @@
 /* Warm champagne glass distinguishes featured ads without a solid overlay. */
 .homepage-pro-card__badge--featured {
   color: #35270f;
-  background: rgba(255, 230, 177, 0.65);
-  border-color: rgba(255, 244, 218, 0.8);
+  background: rgba(255, 230, 177, 0.40);
+  border-color: rgba(255, 244, 218, 0.52);
 }
 
 @media (forced-colors: active) {
@@ -158,6 +159,7 @@
     background: Canvas;
     border-color: CanvasText;
     box-shadow: none;
+    text-shadow: none;
   }
 }
 

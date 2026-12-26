@@ -1,0 +1,68 @@
+/* Directory badges: same compact translucent glass as homepage ad badges.
+   Scope overrides to directory cards, leaving detail pages and other badges alone. */
+.directory-ad-badges {
+  position: absolute;
+  inset: 0.4rem 0.4rem auto;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.25rem;
+  pointer-events: none;
+}
+
+.directory-ad-badges > .glass-card-badge {
+  position: static;
+  inset: auto;
+  z-index: auto;
+}
+
+.directory-glass-badge,
+.ads-category-card__meta > span {
+  color: #181818;
+  background: rgba(255, 255, 255, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
+  text-shadow: 0 0 1px #fff, 0 0 3px rgba(255, 255, 255, 0.95), 0 1px 2px #fff;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.15);
+}
+
+.directory-glass-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0.15rem 0.42rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.directory-glass-badge--featured {
+  color: #35270f;
+  background: rgba(255, 230, 177, 0.40);
+  border-color: rgba(255, 244, 218, 0.52);
+}
+
+/* On light captions and search results use a fine neutral border. */
+.directory-glass-badge--inline,
+.ads-category-card__meta > span {
+  border-color: rgba(80, 80, 80, 0.18);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+@media (forced-colors: active) {
+  .directory-glass-badge,
+  .directory-glass-badge--featured,
+  .ads-category-card__meta > span {
+    color: CanvasText;
+    background: Canvas;
+    border-color: CanvasText;
+    text-shadow: none;
+    box-shadow: none;
+  }
+}

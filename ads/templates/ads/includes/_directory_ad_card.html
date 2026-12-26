@@ -23,29 +23,35 @@
         class="glass-card-image" loading="lazy" decoding="async"
       />
       {% endif %}
-      {% if ad.is_currently_featured %}
-      <span class="glass-card-badge glass-card-badge-featured">
-        <i class="fas fa-star ms-1"></i>ویژه
-      </span>
-      {% endif %}
-      {% if ad.has_full_details %}
-      <span class="glass-card-badge glass-card-badge-pro">
-        <i class="fas fa-crown ms-1"></i>{% if ad.is_editorial %}معرفی پیوند{% else %}Pro{% endif %}
-      </span>
-      {% else %}
-      <span class="glass-card-badge glass-card-badge-free">
-        <i class="fas fa-tag ms-1"></i>Free
-      </span>
-      {% endif %}
-      {% if user.is_authenticated and ad.owner == user %}
-      <span class="glass-card-badge glass-card-badge-owner">
-        <i class="fas fa-user ms-1"></i>تبلیغ شما
-      </span>
-      {% elif ad.is_approved and ad.url_approved %}
-      <span class="glass-card-badge glass-card-badge-trending">
-        <i class="fas fa-fire ms-1"></i>فعال
-      </span>
-      {% endif %}
+      <div class="directory-ad-badges">
+        {% if ad.is_currently_featured %}
+        <span class="glass-card-badge glass-card-badge-featured directory-glass-badge directory-glass-badge--featured">
+          <i class="fas fa-star" aria-hidden="true"></i>ویژه
+        </span>
+        {% endif %}
+        {% if ad.is_editorial %}
+        <span class="glass-card-badge directory-glass-badge">
+          <i class="fas fa-info-circle" aria-hidden="true"></i>معرفی پیوند
+        </span>
+        {% elif ad.has_full_details %}
+        <span class="glass-card-badge glass-card-badge-pro directory-glass-badge">
+          <i class="fas fa-crown" aria-hidden="true"></i>Pro
+        </span>
+        {% else %}
+        <span class="glass-card-badge glass-card-badge-free directory-glass-badge">
+          <i class="fas fa-tag" aria-hidden="true"></i>Free
+        </span>
+        {% endif %}
+        {% if user.is_authenticated and ad.owner == user %}
+        <span class="glass-card-badge glass-card-badge-owner directory-glass-badge">
+          <i class="fas fa-user" aria-hidden="true"></i>تبلیغ شما
+        </span>
+        {% elif ad.is_approved and ad.url_approved %}
+        <span class="glass-card-badge glass-card-badge-trending directory-glass-badge">
+          <i class="fas fa-fire" aria-hidden="true"></i>فعال
+        </span>
+        {% endif %}
+      </div>
     </div>
     <div class="glass-card-overlay">
       <h5 class="glass-card-title">{{ ad.title }}</h5>
@@ -87,8 +93,8 @@
     </div>
     {% if not ad.is_approved or not ad.url_approved %}
     <div class="mt-2 text-center">
-      <span class="badge bg-warning text-dark">
-        <i class="fas fa-clock ms-1"></i>در انتظار تایید
+      <span class="directory-glass-badge directory-glass-badge--featured directory-glass-badge--inline">
+        <i class="fas fa-clock" aria-hidden="true"></i>در انتظار تایید
       </span>
     </div>
     {% endif %}
