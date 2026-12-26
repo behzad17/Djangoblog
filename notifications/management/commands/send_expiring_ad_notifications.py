@@ -1,10 +1,12 @@
 from django.core.management.base import BaseCommand
+from django.utils import timezone
+from ads.models import Ad
 
 from notifications.tasks import send_expiring_ad_notifications
 
 
 class Command(BaseCommand):
-    help = 'Send 7-day ad expiration warnings to ad owners.'
+    help = 'Downgrade expired plans and send 7- and 1-day warnings.'
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -15,13 +17,20 @@ class Command(BaseCommand):
         parser.add_argument(
             '--days',
             type=int,
-            default=7,
-            help='Days before expiration to warn (default: 7).',
+            default=None,
+            help='Days before expiration to warn (default: 7 and 1).',
         )
 
     def handle(self, *args, **options):
         dry_run = options['dry_run']
         days = options['days']
+        if not dry_run:
+            Ad.objects.filter(plan='pro', is_editorial=False, pro_until__lt=timezone.localdate()).update(plan='free', is_featured=False, featured_from=None, featured_until=None, featured_priority=None, pro_requested=False, pro_started_at=None)
+            Ad.objects.filter(is_featured=True, featured_until__lte=timezone.now()).update(is_featured=False, featured_from=None, featured_until=None, featured_priority=None)
+        for days in ([days] if days is not None else [7, 1]):
+            self.report(days, dry_run)
+
+    def report(self, days, dry_run):
         summary = send_expiring_ad_notifications(days=days, dry_run=dry_run)
 
         mode = 'DRY RUN' if dry_run else 'LIVE'
@@ -34,3 +43,4 @@ class Command(BaseCommand):
                 f'{summary["skipped_no_owner"]} skipped (no owner).'
             )
         )
+

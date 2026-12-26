@@ -42,7 +42,7 @@ def _field_url(image_value, *, width=None, height=None, crop=None):
 
 def should_show_gallery_lightbox(ad) -> bool:
     """Whether the detail page should show the gallery lightbox UI."""
-    if ad.plan != "pro":
+    if not ad.has_full_details:
         return False
     return _gallery_image_count(ad) > 0
 
@@ -233,3 +233,4 @@ def process_gallery_submission(ad, post_data, files):
             next_sort_order += 1
 
     return errors
+

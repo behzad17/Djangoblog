@@ -81,6 +81,30 @@ class AdCategoryAdmin(admin.ModelAdmin):
 
 
 class AdAdminForm(forms.ModelForm):
+    def clean(self):
+        data = super().clean()
+        if data.get("is_featured"):
+            from django.utils import timezone
+            from django.db.models import Q
+            now = timezone.now()
+            start = data.get("featured_from") or now
+            end = data.get("featured_until")
+            pro_until = data.get("pro_until")
+            if data.get("is_editorial") or data.get("plan") != "pro":
+                self.add_error("is_featured", "آگهی ویژه باید Pro باشد.")
+            if not end or end <= start:
+                self.add_error("featured_until", "تاریخ پایان معتبر الزامی است.")
+            elif pro_until and timezone.localtime(end).date() > pro_until:
+                self.add_error("featured_until", "مدت ویژه نباید از مدت Pro بیشتر باشد.")
+            elif end:
+                overlaps = Ad.objects.filter(is_featured=True, plan="pro", is_editorial=False).exclude(pk=self.instance.pk).filter(
+                    Q(featured_until__isnull=True) | Q(featured_until__gt=start),
+                    Q(featured_from__isnull=True) | Q(featured_from__lt=end),
+                )
+                if overlaps.count() >= 6:
+                    self.add_error("is_featured", "ظرفیت شش آگهی ویژه در این دوره پر است.")
+        return data
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if self.instance.pk and "address" in self.fields:
@@ -125,6 +149,8 @@ class AdAdmin(admin.ModelAdmin):
         "is_featured",
         "featured_priority",
         "plan",
+        "is_editorial",
+        "pro_until",
         "pro_request_status",
         "url_status",
         "social_urls_status",
@@ -139,13 +165,15 @@ class AdAdmin(admin.ModelAdmin):
         "is_approved",
         "is_featured",
         "plan",
+        "is_editorial",
+        "pro_until",
         "pro_requested",
         "url_approved",
         "social_urls_approved",
         "start_date",
         "end_date",
     )
-    list_editable = ("is_approved", "is_featured", "featured_priority")
+    list_editable = ("is_approved", "featured_priority")
     actions = ("reject_selected_ads",)
     search_fields = ("title", "short_description", "target_url", "category__name", "city", "address", "phone")
     prepopulated_fields = {"slug": ("title",)}
@@ -206,15 +234,15 @@ class AdAdmin(admin.ModelAdmin):
         (
             "Featured Ad",
             {
-                "fields": ("is_featured", "featured_priority", "featured_until"),
-                "description": "Featured ads appear first in listings (positions 1-39 on page 1). Set featured_priority (1-39) to control exact position. Lower numbers = higher priority. Leave priority blank for automatic ordering by date.",
+                "fields": ("is_featured", "featured_priority", "featured_from", "featured_until"),
+                "description": "Up to six featured homepage positions. Lower priority numbers appear first.",
             },
         ),
         (
             "Ad Plan & Pro Request",
             {
-                "fields": ("plan", "pro_requested", "pro_request_phone", "pro_requested_at"),
-                "description": "Ad plan type (Free/Pro). Users can request Pro upgrade. Admin can manually change plan from Free to Pro after reviewing the request.",
+                "fields": ("plan", "is_editorial", "pro_until", "pro_started_at", "last_reviewed_at", "pro_requested", "pro_request_phone", "pro_requested_at"),
+                "description": "Editorial introductions are separate from commercial Pro. Pro expiry does not remove the listing.",
             },
         ),
         (
@@ -225,6 +253,15 @@ class AdAdmin(admin.ModelAdmin):
             },
         ),
     )
+
+    def save_model(self, request, obj, form, change):
+        from django.utils import timezone
+        if obj.plan == "pro" and not obj.is_editorial and ("plan" in form.changed_data or obj.pro_started_at is None):
+            obj.pro_started_at = timezone.now()
+            obj.pro_requested = False
+        if obj.is_approved:
+            obj.last_reviewed_at = timezone.now()
+        super().save_model(request, obj, form, change)
 
     def url_status(self, obj):
         """Display URL approval status with a small label."""
@@ -386,3 +423,36 @@ class AdvertisingOrderAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+
+from .models import AdRevision, AdRevisionImage
+from .revisions import approve_revision
+
+class AdRevisionImageInline(admin.TabularInline):
+    model = AdRevisionImage
+    extra = 0
+    readonly_fields = ("image",)
+    can_delete = False
+    def has_add_permission(self, request, obj=None):
+        return False
+
+@admin.register(AdRevision)
+class AdRevisionAdmin(admin.ModelAdmin):
+    list_display = ("ad", "status", "created_at")
+    list_filter = ("status",)
+    readonly_fields = ("ad", "data", "image", "gallery_order", "gallery_delete", "created_at", "status")
+    inlines = (AdRevisionImageInline,)
+    actions = ("approve", "reject")
+    def has_add_permission(self, request):
+        return False
+    @admin.action(description="تأیید و انتشار نسخه پیشنهادی (شامل لینک‌ها)")
+    def approve(self, request, queryset):
+        from django.core.exceptions import ValidationError
+        for revision in queryset.filter(status="pending"):
+            try:
+                approve_revision(revision.pk)
+            except ValidationError as error:
+                self.message_user(request, str(error), level=40)
+    @admin.action(description="رد ویرایش و حفظ نسخه منتشرشده")
+    def reject(self, request, queryset):
+        queryset.filter(status="pending").update(status="rejected")

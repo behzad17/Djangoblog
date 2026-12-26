@@ -1,6 +1,6 @@
 {% load static %}
 <div class="glass-morphism-card {% if ad.is_currently_featured %}ad-featured{% endif %}">
-  {% if ad.plan == 'pro' %}
+  {% if ad.has_full_details %}
   <a
     href="{% url 'ads:ad_detail' ad.slug %}"
     class="text-decoration-none glass-card-link"
@@ -28,9 +28,9 @@
         <i class="fas fa-star ms-1"></i>ویژه
       </span>
       {% endif %}
-      {% if ad.plan == 'pro' %}
+      {% if ad.has_full_details %}
       <span class="glass-card-badge glass-card-badge-pro">
-        <i class="fas fa-crown ms-1"></i>Pro
+        <i class="fas fa-crown ms-1"></i>{% if ad.is_editorial %}معرفی پیوند{% else %}Pro{% endif %}
       </span>
       {% else %}
       <span class="glass-card-badge glass-card-badge-free">
@@ -49,7 +49,7 @@
     </div>
     <div class="glass-card-overlay">
       <h5 class="glass-card-title">{{ ad.title }}</h5>
-      {% if ad.plan == 'pro' %}
+      {% if ad.has_full_details %}
         {% if ad.target_url and ad.url_approved %}
         <p class="glass-card-url">
           <i class="fas fa-external-link-alt ms-1"></i>{{ ad.target_url|truncatechars:30 }}
@@ -67,7 +67,7 @@
         {% endif %}
       {% endif %}
     </div>
-  {% if ad.plan == 'pro' %}
+  {% if ad.has_full_details %}
   </a>
   {% else %}
   </div>
@@ -95,3 +95,4 @@
   </div>
   {% endif %}
 </div>
+

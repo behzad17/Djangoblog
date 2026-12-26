@@ -60,6 +60,7 @@ EMAIL_SUBJECTS = {
     NotificationType.AD_APPROVED: 'آگهی شما در پیوند تایید شد',
     NotificationType.AD_REJECTED: 'نیاز به بازبینی آگهی شما',
     NotificationType.AD_PRO: 'آگهی شما به Pro ارتقا یافت',
-    NotificationType.AD_EXPIRING: 'فقط ۷ روز تا پایان نمایش آگهی شما باقی مانده است',
+    NotificationType.AD_EXPIRING: 'یادآوری اعتبار و اطلاعات آگهی شما',
     NotificationType.WEEKLY_DIGEST: 'آنچه این هفته در پیوند اتفاق افتاد',
 }
+

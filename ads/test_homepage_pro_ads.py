@@ -42,30 +42,28 @@ class GetHomepageProAdsTests(AdsTestMixin, TestCase):
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0].slug, "visible-pro")
 
-    def test_more_than_twelve_returns_six_newest_plus_six_rotating(self):
-        created = []
-        base_time = timezone.now()
-        for index in range(16):
-            ad = self._create_pro_ad(f"pro-{index}", title=f"Pro {index}")
-            Ad = ad.__class__
-            Ad.objects.filter(pk=ad.pk).update(
-                created_on=base_time - timedelta(hours=index)
-            )
-            ad.refresh_from_db()
-            created.append(ad)
-
-        ordered = sorted(created, key=lambda item: item.created_on, reverse=True)
+    def test_six_featured_and_six_rotating(self):
+        featured = [self._create_pro_ad(f"featured-{i}", is_featured=True, featured_priority=i+1) for i in range(6)]
+        for i in range(16):
+            self._create_pro_ad(f"ordinary-{i}")
+        self._create_pro_ad("editorial", is_editorial=True)
+        self._create_pro_ad("expired", pro_until=timezone.localdate()-timedelta(days=1))
         result = get_homepage_pro_ads()
         self.assertEqual(len(result), 12)
-        self.assertEqual(len({ad.id for ad in result}), 12)
-        self.assertEqual(
-            [ad.id for ad in result[:6]],
-            [ad.id for ad in ordered[:6]],
-        )
-        rotating_ids = {ad.id for ad in result[6:]}
-        remaining_ids = {ad.id for ad in ordered[6:]}
-        self.assertEqual(len(rotating_ids), 6)
-        self.assertTrue(rotating_ids.issubset(remaining_ids))
+        self.assertEqual([ad.pk for ad in result[:6]], [ad.pk for ad in featured])
+        self.assertEqual(len({ad.pk for ad in result}), 12)
+        self.assertNotIn("editorial", [ad.slug for ad in result])
+        self.assertNotIn("expired", [ad.slug for ad in result])
+
+    def test_sweden_rotation_boundaries(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from ads.homepage_pro_ads import rotation_bucket
+        sweden = ZoneInfo("Europe/Stockholm")
+        for month in (1, 7):
+            for hour in (2, 14):
+                boundary = datetime(2026, month, 5, hour, tzinfo=sweden)
+                self.assertEqual(rotation_bucket(boundary), rotation_bucket(boundary-timedelta(minutes=1))+1)
 
     def test_rotation_is_stable_within_bucket(self):
         for index in range(16):
@@ -91,8 +89,7 @@ class GetHomepageProAdsTests(AdsTestMixin, TestCase):
 
         self.assertEqual(len(first), 12)
         self.assertEqual(len(second), 12)
-        self.assertEqual(first[:6], second[:6])
-        self.assertNotEqual(first[6:], second[6:])
+        self.assertNotEqual(first, second)
 
 
 class HomepageProAdsTemplateTests(AdsTestMixin, TestCase):
@@ -124,3 +121,4 @@ class HomepageProAdsTemplateTests(AdsTestMixin, TestCase):
         self.assertEqual(content.count('class="homepage-pro-ads-section"'), 2)
         self.assertIn('class="d-md-none"', content)
         self.assertIn('class="d-none d-md-block"', content)
+

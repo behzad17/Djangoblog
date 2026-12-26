@@ -1,75 +1,53 @@
-"""Homepage Pro ads selection — visibility rules and rotation."""
-
-import hashlib
-
-from django.db.models import Q
+"""Six featured slots plus rotating paid Pro ads; Sweden-local time."""
+from collections import defaultdict, deque
+from datetime import timedelta
+from zoneinfo import ZoneInfo
 from django.utils import timezone
-
-from ads.models import Ad
+from ads.selectors.visibility import list_publicly_visible_pro_ads
 
 HOMEPAGE_PRO_ADS_LIMIT = 12
-HOMEPAGE_PRO_NEWEST_COUNT = 6
+HOMEPAGE_PRO_NEWEST_COUNT = 6  # compatibility; these slots are now featured
 HOMEPAGE_PRO_ROTATING_COUNT = 6
 HOMEPAGE_PRO_ROTATION_SECONDS = 12 * 3600
+STOCKHOLM = ZoneInfo("Europe/Stockholm")
 
-
-def _visible_pro_ads_queryset():
-    """Active, approved Pro ads within optional start/end date window."""
-    today = timezone.now().date()
-    return (
-        Ad.objects.filter(
-            is_active=True,
-            is_approved=True,
-            plan="pro",
-        )
-        .filter(
-            Q(start_date__isnull=True) | Q(start_date__lte=today),
-            Q(end_date__isnull=True) | Q(end_date__gte=today),
-        )
-        .select_related("category")
-        .order_by("-created_on")
-    )
-
-
-def _rotation_score(ad_id, bucket):
-    digest = hashlib.md5(f"{bucket}:{ad_id}".encode()).hexdigest()
-    return int(digest, 16)
-
+def rotation_bucket(now):
+    local = now.astimezone(STOCKHOLM) - timedelta(hours=2)
+    return local.date().toordinal() * 2 + int(local.hour >= 12)
 
 def get_homepage_pro_ad_groups():
-    """
-    Return the newest and rotating groups for the homepage.
-
-    - Twelve or fewer active Pro ads: return all, newest first.
-    - More than twelve: six newest plus six rotating picks from the rest.
-      Rotation bucket changes every 12 hours (stable across requests/dynos).
-    """
-    base_qs = _visible_pro_ads_queryset()
-    ordered_ids = list(base_qs.values_list("id", flat=True))
-
-    if not ordered_ids:
-        return [], []
-
-    if len(ordered_ids) <= HOMEPAGE_PRO_ADS_LIMIT:
-        return list(base_qs.filter(id__in=ordered_ids)), []
-
-    newest_ids = ordered_ids[:HOMEPAGE_PRO_NEWEST_COUNT]
-    remaining_ids = ordered_ids[HOMEPAGE_PRO_NEWEST_COUNT:]
-    bucket = int(timezone.now().timestamp()) // HOMEPAGE_PRO_ROTATION_SECONDS
-    rotating_ids = sorted(
-        remaining_ids,
-        key=lambda ad_id: _rotation_score(ad_id, bucket),
-    )[:HOMEPAGE_PRO_ROTATING_COUNT]
-    selected_ids = newest_ids + rotating_ids
-
-    ads_by_id = {ad.id: ad for ad in base_qs.filter(id__in=selected_ids)}
-    return (
-        [ads_by_id[ad_id] for ad_id in newest_ids if ad_id in ads_by_id],
-        [ads_by_id[ad_id] for ad_id in rotating_ids if ad_id in ads_by_id],
-    )
-
+    now = timezone.now()
+    bucket = rotation_bucket(now)
+    ads = list(list_publicly_visible_pro_ads())
+    featured = [ad for ad in ads if ad.is_currently_featured][:6]
+    fixed_ids = {ad.pk for ad in featured}
+    candidates = [ad for ad in ads if ad.pk not in fixed_ids]
+    capacity = HOMEPAGE_PRO_ADS_LIMIT - len(featured)
+    if len(candidates) <= capacity:
+        return featured, candidates
+    # New Pro gets priority at its first scheduled rotation, not permanently.
+    eligible = [ad for ad in candidates if not ad.pro_started_at or rotation_bucket(ad.pro_started_at) < bucket]
+    if len(eligible) < capacity:
+        eligible += [ad for ad in candidates if ad not in eligible]
+    fresh = [ad for ad in eligible if ad.pro_started_at and rotation_bucket(ad.pro_started_at) == bucket - 1]
+    pool = sorted((ad for ad in eligible if ad not in fresh), key=lambda ad: ad.pk)
+    if pool:
+        offset = (bucket * capacity) % len(pool)
+        pool = pool[offset:] + pool[:offset]
+    # Spread categories in the rotating row while retaining the cyclic order.
+    queues = defaultdict(deque)
+    for ad in pool:
+        queues[ad.category_id].append(ad)
+    rotating = fresh[:capacity]
+    while queues and len(rotating) < capacity:
+        for category in list(queues):
+            if len(rotating) == capacity:
+                break
+            rotating.append(queues[category].popleft())
+            if not queues[category]:
+                del queues[category]
+    return featured, rotating
 
 def get_homepage_pro_ads():
-    """Return the selected ads in homepage display order."""
-    newest, rotating = get_homepage_pro_ad_groups()
-    return newest + rotating
+    featured, rotating = get_homepage_pro_ad_groups()
+    return featured + rotating

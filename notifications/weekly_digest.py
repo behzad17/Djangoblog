@@ -68,7 +68,7 @@ def build_weekly_digest_stats(period_start, period_end):
             created_on__lt=end_dt,
         ).count(),
         'new_pro_ads': Ad.objects.filter(
-            plan='pro',
+            plan='pro', is_editorial=False,
             is_approved=True,
             is_active=True,
             updated_on__gte=start_dt,
@@ -199,7 +199,7 @@ def _business_ads_queryset(start_dt, end_dt):
 def _featured_pro_ads_queryset(start_dt, end_dt):
     return (
         Ad.objects.filter(
-            plan='pro',
+            plan='pro', is_editorial=False,
             is_approved=True,
             is_active=True,
             updated_on__gte=start_dt,
@@ -315,3 +315,4 @@ def is_weekly_digest_send_day(for_date=None):
 
     target_date = for_date or timezone.localdate()
     return target_date.weekday() == 4
+

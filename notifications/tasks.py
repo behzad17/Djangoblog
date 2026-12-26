@@ -2,6 +2,7 @@ import logging
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
+from django.db.models import Q
 from django.utils import timezone
 
 from ads.models import Ad
@@ -35,11 +36,11 @@ def get_expiring_ads(days=7):
     target_date = timezone.localdate() + timedelta(days=days)
     return (
         Ad.objects.filter(
-            end_date=target_date,
             is_approved=True,
             is_active=True,
             owner__isnull=False,
         )
+        .filter(Q(end_date=target_date) | Q(plan='pro', is_editorial=False, pro_until=target_date) | Q(is_featured=True, plan='pro', is_editorial=False, featured_until__date=target_date))
         .select_related('owner')
         .order_by('id')
     )
@@ -66,7 +67,17 @@ def send_expiring_ad_notifications(*, days=7, dry_run=False):
             summary['skipped_no_owner'] += 1
             continue
 
-        dedup_key = f'ad:{ad.id}:expiring:{days}'
+        target = timezone.localdate() + timedelta(days=days)
+        kinds = []
+        if ad.end_date == target:
+            kinds.append('publication')
+        if ad.is_paid_pro and ad.pro_until == target:
+            kinds.append('pro')
+        if ad.is_featured and ad.featured_until and timezone.localtime(ad.featured_until).date() == target:
+            kinds.append('featured')
+        if not kinds:
+            continue
+        dedup_key = f'ad:{ad.id}:expiring:{target}:{days}:{",".join(kinds)}'
         if NotificationService._dedup_exists(
             ad.owner,
             NotificationType.AD_EXPIRING,
@@ -79,7 +90,7 @@ def send_expiring_ad_notifications(*, days=7, dry_run=False):
             summary['sent'] += 1
             continue
 
-        notification = notify_ad_expiring(ad, days=days)
+        notification = notify_ad_expiring(ad, days=days, dedup_key=dedup_key, kinds=kinds)
         if notification is not None:
             summary['sent'] += 1
 
@@ -173,3 +184,4 @@ def backfill_notification_preferences(*, dry_run=False):
         'skipped': skipped,
         'dry_run': dry_run,
     }
+

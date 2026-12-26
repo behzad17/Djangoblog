@@ -8,8 +8,8 @@
     <h1>درخواست {{ package.get_kind_display }}</h1>
     <p class="pv-advertising-order-price"><strong>{{ package.price_label }}</strong> · {{ package.period }} · با مالیات</p>
     <p>این درخواست به معنی خرید یا رزرو قطعی نیست. تیم پیوند پس از بررسی، مراحل پرداخت و فعال‌سازی را با شما هماهنگ می‌کند.</p>
-    {% if package.kind == 'pro' and not form.fields.ad.queryset.exists %}
-      <p>برای سفارش Pro ابتدا یک آگهی در بخش مشاغل و خدمات ثبت کنید.</p>
+    {% if form.fields.ad and not form.fields.ad.queryset.exists %}
+      <p>برای این بسته ابتدا یک آگهی واجد شرایط ثبت کنید. برای ویژه، آگهی Pro فعال لازم است.</p>
       <a href="{% url 'ads:create_ad' %}" class="pv-advertising-button">ثبت آگهی</a>
     {% else %}
     <form method="post">
@@ -25,3 +25,4 @@
   </div>
 </div>
 {% endblock %}
+

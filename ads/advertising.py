@@ -9,7 +9,12 @@ ADVERTISING_TYPES = (
     {
         'key': 'pro', 'title': 'آگهی حرفه‌ای', 'subtitle': 'Pro',
         'icon': 'fa-crown', 'placement': 'در مشاغل و خدمات و بخش آگهی‌های Pro صفحه اول',
-        'features': ('صفحه اختصاصی با معرفی کوتاه اختیاری و گالری تصاویر', 'نمایش آدرس، تلفن، وب‌سایت و شبکه‌های اجتماعی در صورت ثبت', 'امکان حضور در مجموعه آگهی‌های Pro صفحه اول؛ جایگاه ثابت تضمین نمی‌شود'),
+        'features': ('صفحه اختصاصی با معرفی کوتاه اختیاری و گالری تصاویر', 'نمایش آدرس، تلفن، وب‌سایت و شبکه‌های اجتماعی در صورت ثبت', 'شش جایگاه چرخشی Pro در صفحه اول، ساعت ۲ و ۱۴ به وقت سوئد؛ اولویت در دسته‌بندی'),
+    },
+    {
+        'key': 'featured', 'title': 'آگهی ویژه', 'subtitle': 'Featured Pro',
+        'icon': 'fa-star', 'placement': '۶ جایگاه ویژه صفحه اول و اولویت در دسته‌بندی',
+        'features': ('افزونه آگهی Pro فعال', 'جایگاه ثابت در دوره تأییدشده، حداکثر شش آگهی', 'پس از پایان دوره ویژه، آگهی به Pro عادی بازمی‌گردد'),
     },
     {
         'key': 'banner', 'title': 'بنر ریسپانسیو', 'subtitle': 'Responsive Banner Ads',
@@ -36,3 +41,4 @@ def catalogue():
     from .models import AdvertisingPackage
     packages = list(AdvertisingPackage.objects.filter(active=True).order_by('sort_order', 'pk'))
     return [dict(item, packages=[p for p in packages if p.kind == item['key']]) for item in ADVERTISING_TYPES]
+

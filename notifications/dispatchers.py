@@ -123,25 +123,28 @@ def notify_ad_favorited(ad, actor):
     )
 
 
-def notify_ad_expiring(ad, days=7):
+def notify_ad_expiring(ad, days=7, dedup_key=None, kinds=None):
     """Notify the ad owner that their ad expires in ``days`` days."""
     if not ad.owner_id:
         return None
 
     copy = IN_APP_MESSAGES[NotificationType.AD_EXPIRING]
     url = build_site_url(reverse('ads:my_ads'))
-    dedup_key = f'ad:{ad.id}:expiring:{days}'
+    dedup_key = dedup_key or f'ad:{ad.id}:expiring:{days}'
+    labels = {'publication': 'مدت انتشار', 'pro': 'اشتراک Pro', 'featured': 'جایگاه ویژه'}
+    message = f'آگهی «{ad.title}»: {chr(1548).join(labels[k] for k in kinds)} تا {days} روز دیگر پایان می‌یابد.' if kinds else copy['message']
 
     return NotificationService.notify(
         recipient=ad.owner,
         notification_type=NotificationType.AD_EXPIRING,
         title=copy['title'],
-        message=copy['message'],
+        message=message,
         url=url,
-        metadata={'ad_id': ad.id, 'days': days},
+        metadata={'ad_id': ad.id, 'days': days, 'kinds': kinds or []},
         send_email=True,
         email_context={
             'ad_title': ad.title,
+            'expiry_message': message,
             'cta_url': url,
             'cta_text': 'مدیریت آگهی',
         },
@@ -176,3 +179,4 @@ def notify_community_reply(reply):
         send_email=False,
         dedup_key=f'discussion:{discussion.id}:reply:{reply.id}',
     )
+
