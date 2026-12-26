@@ -1,8 +1,9 @@
 from django.core.management.base import BaseCommand
 from django.utils import timezone
+from ads.commercial_time import STOCKHOLM, sweden_today
 from ads.models import Ad
 
-from notifications.tasks import send_expiring_ad_notifications
+from notifications.tasks import send_expiring_ad_notifications, send_stale_ad_review_reminders
 
 
 class Command(BaseCommand):
@@ -25,10 +26,12 @@ class Command(BaseCommand):
         dry_run = options['dry_run']
         days = options['days']
         if not dry_run:
-            Ad.objects.filter(plan='pro', is_editorial=False, pro_until__lt=timezone.localdate()).update(plan='free', is_featured=False, featured_from=None, featured_until=None, featured_priority=None, pro_requested=False, pro_started_at=None)
+            Ad.objects.filter(plan='pro', is_editorial=False, pro_until__lt=sweden_today()).update(plan='free', is_featured=False, featured_from=None, featured_until=None, featured_priority=None, pro_requested=False, pro_started_at=None)
             Ad.objects.filter(is_featured=True, featured_until__lte=timezone.now()).update(is_featured=False, featured_from=None, featured_until=None, featured_priority=None)
         for days in ([days] if days is not None else [7, 1]):
             self.report(days, dry_run)
+        if options["days"] is None:
+            self.stdout.write(f"Stale ad review reminders: {send_stale_ad_review_reminders(dry_run=dry_run)}")
 
     def report(self, days, dry_run):
         summary = send_expiring_ad_notifications(days=days, dry_run=dry_run)

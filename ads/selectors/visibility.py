@@ -1,12 +1,13 @@
 from django.db.models import BooleanField, Case, F, IntegerField, Q, QuerySet, Value, When
 from django.utils import timezone
+from ads.commercial_time import STOCKHOLM, sweden_today
 from ads.models import Ad
 
 def paid_pro_q():
-    return Q(plan="pro", is_editorial=False) & (Q(pro_until__isnull=True) | Q(pro_until__gte=timezone.localdate()))
+    return Q(plan="pro", is_editorial=False) & (Q(pro_until__isnull=True) | Q(pro_until__gte=sweden_today()))
 
 def list_visible_ads() -> QuerySet[Ad]:
-    today = timezone.localdate()
+    today = sweden_today()
     now = timezone.now()
     featured = paid_pro_q() & Q(is_featured=True) & (Q(featured_from__isnull=True) | Q(featured_from__lte=now)) & (Q(featured_until__isnull=True) | Q(featured_until__gt=now))
     return Ad.objects.filter(is_active=True, is_approved=True).filter(

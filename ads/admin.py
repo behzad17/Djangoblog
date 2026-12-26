@@ -83,6 +83,8 @@ class AdCategoryAdmin(admin.ModelAdmin):
 class AdAdminForm(forms.ModelForm):
     def clean(self):
         data = super().clean()
+        if data.get("plan") == "pro" and not data.get("is_editorial") and "plan" in self.changed_data and not data.get("pro_until"):
+            self.add_error("pro_until", "تاریخ پایان دوره Pro را وارد کنید.")
         if data.get("is_featured"):
             from django.utils import timezone
             from django.db.models import Q
@@ -94,7 +96,7 @@ class AdAdminForm(forms.ModelForm):
                 self.add_error("is_featured", "آگهی ویژه باید Pro باشد.")
             if not end or end <= start:
                 self.add_error("featured_until", "تاریخ پایان معتبر الزامی است.")
-            elif pro_until and timezone.localtime(end).date() > pro_until:
+            elif pro_until and timezone.localtime(end, STOCKHOLM).date() > pro_until:
                 self.add_error("featured_until", "مدت ویژه نباید از مدت Pro بیشتر باشد.")
             elif end:
                 overlaps = Ad.objects.filter(is_featured=True, plan="pro", is_editorial=False).exclude(pk=self.instance.pk).filter(
@@ -427,6 +429,7 @@ class AdvertisingOrderAdmin(admin.ModelAdmin):
 
 from .models import AdRevision, AdRevisionImage
 from .revisions import approve_revision
+from .commercial_time import STOCKHOLM
 
 class AdRevisionImageInline(admin.TabularInline):
     model = AdRevisionImage

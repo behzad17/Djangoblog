@@ -5,6 +5,7 @@ from cloudinary.models import CloudinaryField
 from django.urls import reverse
 from django.utils.text import slugify
 from django.utils import timezone
+from ads.commercial_time import STOCKHOLM, sweden_today
 
 from .addresses import ADDRESS_HELP, POSTAL_HELP, is_swedish_address, is_visiting_address
 from .config.subcategories import SUBCATEGORIES
@@ -203,7 +204,7 @@ class Ad(models.Model):
     @property
     def is_paid_pro(self):
         return not self.is_editorial and self.plan == "pro" and (
-            self.pro_until is None or self.pro_until >= timezone.localdate()
+            self.pro_until is None or self.pro_until >= sweden_today()
         )
 
     @property
@@ -285,7 +286,7 @@ class Ad(models.Model):
         if not (self.is_active and self.is_approved and self.url_approved):
             return False
 
-        today = timezone.localdate()
+        today = sweden_today()
         if self.start_date and today < self.start_date:
             return False
         if self.end_date and today > self.end_date:

@@ -61,12 +61,21 @@ class AdShortDescriptionTests(AdGalleryTestMixin, TestCase):
         response = self.client.post(url, self._data(short_description="مرمت و تعمیرات"))
         self.assertRedirects(response, reverse("ads:my_ads"), fetch_redirect_response=False)
         ad.refresh_from_db()
-        self.assertEqual(ad.short_description, "مرمت و تعمیرات")
-        self.assertFalse(ad.is_approved)
+        self.assertEqual(ad.short_description, "")
+        self.assertTrue(ad.is_approved)
         self.assertEqual(ad.plan, "pro")
         self.assertEqual(ad.image.public_id, "test/ad-image")
+        from ads.revisions import approve_revision
+        revision = ad.revisions.get(status="pending")
+        self.assertEqual(revision.data["short_description"], "مرمت و تعمیرات")
+        approve_revision(revision.pk)
+        ad.refresh_from_db()
+        self.assertEqual(ad.short_description, "مرمت و تعمیرات")
         response = self.client.post(url, self._data(short_description=""))
         self.assertRedirects(response, reverse("ads:my_ads"), fetch_redirect_response=False)
+        ad.refresh_from_db()
+        self.assertEqual(ad.short_description, "مرمت و تعمیرات")
+        approve_revision(ad.revisions.get(status="pending").pk)
         ad.refresh_from_db()
         self.assertEqual(ad.short_description, "")
 
@@ -143,3 +152,4 @@ class AdShortDescriptionTests(AdGalleryTestMixin, TestCase):
                 self.assertNotContains(response, free.title)
                 self.assertNotContains(response, hidden.title)
                 self.assertNotContains(response, ad.short_description)
+
