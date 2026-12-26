@@ -80,25 +80,83 @@ class AdCategoryAdmin(admin.ModelAdmin):
     image_preview.short_description = "Image Preview"
 
 
+LISTING_TYPE_CHOICES = (
+    ("free", "Free"),
+    ("pro", "Pro"),
+    ("editorial", "معرفی مستقل پیوند"),
+)
+
+
+def listing_type_for(ad):
+    if ad.is_editorial:
+        return "editorial"
+    return "pro" if ad.is_paid_pro else "free"
+
+
+class ListingTypeFilter(admin.SimpleListFilter):
+    title = "Plan"
+    parameter_name = "listing_type"
+
+    def lookups(self, request, model_admin):
+        return LISTING_TYPE_CHOICES
+
+    def queryset(self, request, queryset):
+        from .selectors.visibility import paid_pro_q
+        if self.value() == "editorial":
+            return queryset.filter(is_editorial=True)
+        if self.value() == "pro":
+            return queryset.filter(paid_pro_q())
+        if self.value() == "free":
+            return queryset.filter(is_editorial=False).exclude(paid_pro_q())
+        return queryset
+
+
 class AdAdminForm(forms.ModelForm):
+    listing_type = forms.ChoiceField(
+        label="Plan",
+        choices=LISTING_TYPE_CHOICES,
+        help_text="نوع آگهی را انتخاب کنید. برای تبدیل معرفی پیوند به Pro، گزینه Pro و تاریخ پایان دوره را انتخاب کنید.",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.original_listing_type = listing_type_for(self.instance)
+        if "listing_type" in self.fields:
+            self.initial["listing_type"] = self.original_listing_type
+        if "featured_until" in self.fields:
+            self.fields["featured_until"].help_text = "برای آگهی ویژه، زمان پایان دوره الزامی است."
+        if "featured_priority" in self.fields:
+            self.fields["featured_priority"].help_text = "عدد کوچک‌تر اولویت بالاتری دارد؛ حداکثر شش آگهی ویژه در صفحه اول."
+        if self.instance.pk and "address" in self.fields:
+            populate_address_initial(self.initial)
+
     def clean(self):
         data = super().clean()
-        if data.get("plan") == "pro" and not data.get("is_editorial") and "plan" in self.changed_data and not data.get("pro_until"):
-            self.add_error("pro_until", "تاریخ پایان دوره Pro را وارد کنید.")
+        from django.utils import timezone
+        from django.db.models import Q
+        from .commercial_time import sweden_today
+
+        kind = data.get("listing_type")
+        if kind is None:
+            return data
+        pro_until = data.get("pro_until")
+        if kind == "pro":
+            activating = self.original_listing_type != "pro" or not self.instance.pk
+            if activating and not pro_until:
+                self.add_error("pro_until", "تاریخ پایان دوره Pro را وارد کنید.")
+            elif pro_until and pro_until < sweden_today():
+                self.add_error("pro_until", "تاریخ پایان دوره Pro نباید در گذشته باشد.")
         if data.get("is_featured"):
-            from django.utils import timezone
-            from django.db.models import Q
             now = timezone.now()
             start = data.get("featured_from") or now
             end = data.get("featured_until")
-            pro_until = data.get("pro_until")
-            if data.get("is_editorial") or data.get("plan") != "pro":
-                self.add_error("is_featured", "آگهی ویژه باید Pro باشد.")
-            if not end or end <= start:
+            if kind != "pro":
+                self.add_error("is_featured", "برای آگهی ویژه، ابتدا در منوی Plan گزینه Pro را انتخاب کنید یا تیک ویژه را بردارید.")
+            elif not end or end <= start:
                 self.add_error("featured_until", "تاریخ پایان معتبر الزامی است.")
             elif pro_until and timezone.localtime(end, STOCKHOLM).date() > pro_until:
                 self.add_error("featured_until", "مدت ویژه نباید از مدت Pro بیشتر باشد.")
-            elif end:
+            else:
                 overlaps = Ad.objects.filter(is_featured=True, plan="pro", is_editorial=False).exclude(pk=self.instance.pk).filter(
                     Q(featured_until__isnull=True) | Q(featured_until__gt=start),
                     Q(featured_from__isnull=True) | Q(featured_from__lt=end),
@@ -107,10 +165,32 @@ class AdAdminForm(forms.ModelForm):
                     self.add_error("is_featured", "ظرفیت شش آگهی ویژه در این دوره پر است.")
         return data
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        if self.instance.pk and "address" in self.fields:
-            populate_address_initial(self.initial)
+    def save(self, commit=True):
+        from django.utils import timezone
+        obj = super().save(commit=False)
+        kind = self.cleaned_data.get("listing_type")
+        if kind is not None:
+            # Keep the existing persisted fields for compatibility with the
+            # public directory, migrations, and the scheduled expiry job.
+            obj.is_editorial = kind == "editorial"
+            obj.plan = "free" if kind == "free" else "pro"
+            if kind == "pro":
+                if self.original_listing_type != "pro" or not obj.pro_started_at:
+                    obj.pro_started_at = timezone.now()
+                    obj.pro_requested = False
+            else:
+                obj.pro_until = None
+                obj.pro_started_at = None
+                obj.is_featured = False
+                obj.featured_from = None
+                obj.featured_until = None
+                obj.featured_priority = None
+                if kind == "editorial":
+                    obj.pro_requested = False
+        if commit:
+            obj.save()
+            self.save_m2m()
+        return obj
 
 
 @admin.register(Ad)
@@ -150,8 +230,7 @@ class AdAdmin(admin.ModelAdmin):
         "is_approved",
         "is_featured",
         "featured_priority",
-        "plan",
-        "is_editorial",
+        "display_listing_type",
         "pro_until",
         "pro_request_status",
         "url_status",
@@ -166,8 +245,7 @@ class AdAdmin(admin.ModelAdmin):
         "is_active",
         "is_approved",
         "is_featured",
-        "plan",
-        "is_editorial",
+        ListingTypeFilter,
         "pro_until",
         "pro_requested",
         "url_approved",
@@ -234,17 +312,17 @@ class AdAdmin(admin.ModelAdmin):
             },
         ),
         (
-            "Featured Ad",
+            "Ad Plan & Pro Request",
             {
-                "fields": ("is_featured", "featured_priority", "featured_from", "featured_until"),
-                "description": "Up to six featured homepage positions. Lower priority numbers appear first.",
+                "fields": ("listing_type", "pro_until", "pro_started_at", "last_reviewed_at", "pro_requested", "pro_request_phone", "pro_requested_at"),
+                "description": "Free، Pro یا معرفی مستقل پیوند. با پایان دوره Pro، اصل آگهی باقی می‌ماند.",
             },
         ),
         (
-            "Ad Plan & Pro Request",
+            "Featured Ad",
             {
-                "fields": ("plan", "is_editorial", "pro_until", "pro_started_at", "last_reviewed_at", "pro_requested", "pro_request_phone", "pro_requested_at"),
-                "description": "Editorial introductions are separate from commercial Pro. Pro expiry does not remove the listing.",
+                "fields": ("is_featured", "featured_priority", "featured_from", "featured_until"),
+                "description": "فقط برای آگهی Pro فعال؛ حداکثر شش جایگاه ویژه در صفحه اول.",
             },
         ),
         (
@@ -258,9 +336,6 @@ class AdAdmin(admin.ModelAdmin):
 
     def save_model(self, request, obj, form, change):
         from django.utils import timezone
-        if obj.plan == "pro" and not obj.is_editorial and ("plan" in form.changed_data or obj.pro_started_at is None):
-            obj.pro_started_at = timezone.now()
-            obj.pro_requested = False
         if obj.is_approved:
             obj.last_reviewed_at = timezone.now()
         super().save_model(request, obj, form, change)
@@ -302,10 +377,14 @@ class AdAdmin(admin.ModelAdmin):
     
     social_urls_status.short_description = "Social URLs Status"
     
+    @admin.display(description="Plan")
+    def display_listing_type(self, obj):
+        return dict(LISTING_TYPE_CHOICES)[listing_type_for(obj)]
+
     def pro_request_status(self, obj):
-        """Display Pro request status."""
-        if obj.plan == 'pro':
-            return format_html('<span style="color: green;">✓ Pro</span>')
+        """Show outstanding requests independently from the listing type."""
+        if obj.is_editorial or obj.is_paid_pro:
+            return "—"
         if obj.pro_requested:
             return format_html(
                 '<span style="color: orange;">⏳ Pro Requested</span><br>'
@@ -314,9 +393,9 @@ class AdAdmin(admin.ModelAdmin):
                 obj.pro_request_phone or 'N/A',
                 obj.pro_requested_at.strftime('%Y-%m-%d %H:%M') if obj.pro_requested_at else 'N/A'
             )
-        return format_html('<span style="color: gray;">Free</span>')
+        return "—"
 
-    pro_request_status.short_description = "Plan Status"
+    pro_request_status.short_description = "Pro Request"
 
     def reject_selected_ads(self, request, queryset):
         """Reject selected ads and notify owners explicitly."""
