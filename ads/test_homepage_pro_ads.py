@@ -122,3 +122,12 @@ class HomepageProAdsTemplateTests(AdsTestMixin, TestCase):
         self.assertIn('class="d-md-none"', content)
         self.assertIn('class="d-none d-md-block"', content)
 
+
+    def test_only_featured_ads_have_badges_on_homepage(self):
+        self._create_ad("featured-home-badge", plan="pro", is_featured=True)
+        self._create_ad("ordinary-home-no-badge", plan="pro")
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="homepage-pro-card"', count=4)
+        self.assertContains(response, 'class="homepage-pro-card__badge homepage-pro-card__badge--featured"', count=2)
+        self.assertContains(response, 'class="homepage-pro-card__badge', count=2)
