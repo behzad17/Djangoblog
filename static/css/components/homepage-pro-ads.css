@@ -121,16 +121,44 @@
 
 .homepage-pro-card__badge {
   position: absolute;
-  top: 0.45rem;
-  left: 0.45rem;
-  padding: 0.2rem 0.55rem;
+  top: 0.4rem;
+  left: 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: max-content;
+  max-width: calc(100% - 0.8rem);
+  box-sizing: border-box;
+  padding: 0.15rem 0.42rem;
+  border: 1px solid rgba(255, 255, 255, 0.68);
   border-radius: 999px;
   font-size: 0.68rem;
   font-weight: 700;
   line-height: 1.2;
-  color: #2b4772;
-  background: rgba(125,160,202, 0.95);
-  box-shadow: 0 2px 8px rgba(43, 71, 114, 0.35);
+  white-space: nowrap;
+  color: #181818;
+  background: rgba(255, 255, 255, 0.56);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+}
+
+/* Warm champagne glass distinguishes featured ads without a solid overlay. */
+.homepage-pro-card__badge--featured {
+  color: #35270f;
+  background: rgba(255, 230, 177, 0.65);
+  border-color: rgba(255, 244, 218, 0.8);
+}
+
+@media (forced-colors: active) {
+  .homepage-pro-card__badge,
+  .homepage-pro-card__badge--featured {
+    color: CanvasText;
+    background: Canvas;
+    border-color: CanvasText;
+    box-shadow: none;
+  }
 }
 
 .homepage-pro-card__body {

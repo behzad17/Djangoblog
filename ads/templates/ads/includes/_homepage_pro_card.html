@@ -25,8 +25,8 @@
       decoding="async"
     />
     {% endif %}
-    <span class="homepage-pro-card__badge">
-      <i class="fas fa-crown ms-1" aria-hidden="true"></i>{% if ad.is_currently_featured %}ویژه{% else %}Pro{% endif %}
+    <span class="homepage-pro-card__badge{% if ad.is_currently_featured %} homepage-pro-card__badge--featured{% endif %}">
+      {% if ad.is_currently_featured %}<i class="fas fa-star" aria-hidden="true"></i>ویژه{% else %}<i class="fas fa-crown" aria-hidden="true"></i>Pro{% endif %}
     </span>
   </span>
   <span class="homepage-pro-card__body">
