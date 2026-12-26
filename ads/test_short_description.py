@@ -107,6 +107,8 @@ class AdShortDescriptionTests(AdGalleryTestMixin, TestCase):
             Ad.objects.filter(pk=ad.pk).update(short_description=value)
             response = self.client.get(self._url(ad))
             self.assertContains(response, f'<p dir="auto">{escape(value)}</p>')
+            self.assertContains(response, '<h2 id="ad-short-description-title">معرفی کوتاه</h2>', html=True)
+            self.assertContains(response, "background: #d4e5f5 !important;")
             html = response.content.decode()
             self.assertLess(html.index('class="ad-detail-image'), html.index('class="ad-short-description'))
             self.assertLess(html.index('class="ad-short-description'), html.index('class="ad-contact-card'))
@@ -118,7 +120,10 @@ class AdShortDescriptionTests(AdGalleryTestMixin, TestCase):
         self.assertNotContains(self.client.get(self._url(ad)), 'class="ad-short-description')
         Ad.objects.filter(pk=ad.pk).update(plan="free", short_description="Stored but private")
         self.client.force_login(self.owner)
-        self.assertNotContains(self.client.get(self._url(ad)), "Stored but private")
+        response = self.client.get(self._url(ad))
+        self.assertNotContains(response, "Stored but private")
+        self.assertContains(response, "background: #7da0ca;")
+        self.assertNotContains(response, "background: #d4e5f5 !important;")
 
     def test_description_is_plain_text_and_not_clickable_html(self):
         text = '<script>alert(1)</script><a href="https://example.org">Link</a>'
