@@ -147,6 +147,22 @@ class AdDetailAccessTests(AdsTestMixin, TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, ad.title)
 
+    def test_pro_detail_omits_shared_hero_image_but_keeps_ad_image(self):
+        ad = self._create_ad("pro-no-hero", plan="pro")
+        response = self.client.get(self._detail_url(ad.slug))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="hero-section text-white mb-4"')
+        self.assertNotContains(response, 'class="hero-section hero-section--internal text-white mb-4"')
+        self.assertContains(response, "ad-detail-image")
+        self.assertContains(response, ad.title)
+
+    def test_free_owner_preview_keeps_shared_hero(self):
+        ad = self._create_ad("free-owner-hero", plan="free")
+        self.client.force_login(self.owner)
+        response = self.client.get(self._detail_url(ad.slug))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="hero-section hero-section--internal text-white mb-4"')
+
     def test_anonymous_user_is_redirected_to_free_ad_listing(self):
         ad = self._create_ad("anon-free", plan="free")
         response = self.client.get(self._detail_url(ad.slug), follow=True)
