@@ -1,7 +1,7 @@
 from urllib.parse import urlsplit
 
 from django.core.paginator import Paginator
-from django.db.models import Case, Q, When
+from django.db.models import Case, CharField, F, Q, Value, When
 from django.db.models.functions import Coalesce
 from django.shortcuts import render
 from django.utils import timezone
@@ -87,8 +87,13 @@ def search_sections(terms, archive):
             ('title', 'event_city', 'event_location', 'excerpt', 'content'), event_order,
         ),
         'ads': ranked_results(
-            list_visible_ads().exclude(slug=''), terms,
-            ('title', 'city', 'category__name', 'subcategory'), ('-created_on', '-pk'),
+            list_visible_ads().exclude(slug='').alias(
+                public_short_description=Case(
+                    When(plan='pro', then=F('short_description')),
+                    default=Value(''), output_field=CharField(),
+                )
+            ), terms,
+            ('title', 'city', 'category__name', 'subcategory', 'public_short_description'), ('-created_on', '-pk'),
             include_services=True,
         ),
         'links': ranked_results(

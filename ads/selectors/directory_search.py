@@ -75,10 +75,12 @@ def filter_directory(ads, query, city):
         matches = []
         candidates = ads.order_by().values_list(
             "pk", "title", "category__slug", "category__name", "subcategory",
+            "plan", "short_description",
         )
-        for pk, title, category_slug, category, subcategory in candidates.iterator():
+        for pk, title, category_slug, category, subcategory, plan, description in candidates.iterator():
             service = SUBCATEGORIES.get(category_slug, {}).get(subcategory, "")
-            text = normalize_search_text(f"{title} {category} {service}")
+            public_description = description if plan == "pro" else ""
+            text = normalize_search_text(f"{title} {category} {service} {public_description}")
             if all(term in text for term in terms):
                 matches.append(pk)
         ads = ads.filter(pk__in=matches)

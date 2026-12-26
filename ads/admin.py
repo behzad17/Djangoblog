@@ -106,6 +106,11 @@ class AdAdmin(admin.ModelAdmin):
             "postal_address": ("نشانی پستی", POSTAL_HELP, "ltr"),
             "address_note": ("توضیح مراجعه", NOTE_HELP, "auto"),
         }
+        if db_field.name == "short_description":
+            field.widget = forms.Textarea(attrs={
+                "class": "vLargeTextField", "rows": 3, "dir": "auto",
+                "maxlength": 300, "style": "text-align: start;",
+            })
         if db_field.name in address_fields:
             field.label, field.help_text, field.widget.attrs["dir"] = address_fields[db_field.name]
         return field
@@ -142,7 +147,7 @@ class AdAdmin(admin.ModelAdmin):
     )
     list_editable = ("is_approved", "is_featured", "featured_priority")
     actions = ("reject_selected_ads",)
-    search_fields = ("title", "target_url", "category__name", "city", "address", "phone")
+    search_fields = ("title", "short_description", "target_url", "category__name", "city", "address", "phone")
     prepopulated_fields = {"slug": ("title",)}
     readonly_fields = ("created_on", "updated_on", "pro_requested_at")
 
@@ -152,6 +157,7 @@ class AdAdmin(admin.ModelAdmin):
             {
                 "fields": (
                     "title",
+                    "short_description",
                     "slug",
                     "category",
                     "subcategory",

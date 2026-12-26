@@ -1,0 +1,10 @@
+<div class="mb-3">
+  <label for="{{ form.short_description.id_for_label }}" class="form-label">
+    {{ form.short_description.label }}
+  </label>
+  {{ form.short_description }}
+  {% if form.short_description.errors %}
+  <div class="text-danger small mt-1">{{ form.short_description.errors }}</div>
+  {% endif %}
+  <div class="form-text" id="id_short_description_helptext">{{ form.short_description.help_text }}</div>
+</div>
