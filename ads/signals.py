@@ -153,3 +153,22 @@ Review at: {admin_ad_url}
             exc_info=True,
         )
 
+
+
+def notify_admin_advertising_order(order_id):
+    """Use the existing admin mail configuration; order remains saved if mail fails."""
+    from django.urls import reverse
+    from notifications.email import build_site_url
+
+    admin_email = getattr(settings, 'ADMIN_EMAIL', None)
+    if not admin_email or not getattr(settings, 'ADMIN_NOTIFICATION_ENABLED', True):
+        return
+    try:
+        admin_url = build_site_url(reverse('admin:ads_advertisingorder_change', args=[order_id]))
+        send_mail(
+            f'درخواست جدید تبلیغات پیوند — #{order_id}',
+            f'درخواست جدید تبلیغات برای بررسی ثبت شده است.\n{admin_url}',
+            settings.DEFAULT_FROM_EMAIL, [admin_email], fail_silently=False,
+        )
+    except Exception:
+        logger.exception('Could not send admin advertising order notification: %s', order_id)

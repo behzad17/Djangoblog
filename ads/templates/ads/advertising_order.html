@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}درخواست تبلیغات در پیوند{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% versioned_static 'css/advertising-catalogue.css' %}">{% endblock %}
+{% block content %}
+<div class="container pv-advertising-body" dir="rtl">
+  <div class="pv-advertising-order">
+    <a href="{% url 'ads:advertising_landing' %}">بازگشت به تعرفه‌ها</a>
+    <h1>درخواست {{ package.get_kind_display }}</h1>
+    <p class="pv-advertising-order-price"><strong>{{ package.price_label }}</strong> · {{ package.period }} · با مالیات</p>
+    <p>این درخواست به معنی خرید یا رزرو قطعی نیست. تیم پیوند پس از بررسی، مراحل پرداخت و فعال‌سازی را با شما هماهنگ می‌کند.</p>
+    {% if package.kind == 'pro' and not form.fields.ad.queryset.exists %}
+      <p>برای سفارش Pro ابتدا یک آگهی در بخش مشاغل و خدمات ثبت کنید.</p>
+      <a href="{% url 'ads:create_ad' %}" class="pv-advertising-button">ثبت آگهی</a>
+    {% else %}
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="quoted_price" value="{{ package.price_label }}">
+      <input type="hidden" name="package_period" value="{{ package.period }}">
+      <input type="hidden" name="package_kind" value="{{ package.kind }}">
+      {% if form.errors %}<div class="alert alert-danger" role="alert">لطفاً موارد مشخص‌شده را بررسی کنید.{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}<div class="mb-3">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+      <button type="submit" class="pv-advertising-button">ثبت درخواست برای بررسی</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

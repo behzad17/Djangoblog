@@ -11,6 +11,11 @@
     </a>
   </div>
 
+  <section class="card shadow-sm mb-4" aria-labelledby="advertising-orders-heading"><div class="card-body">
+    <h2 class="h5" id="advertising-orders-heading">درخواست‌های تبلیغات</h2>
+    <a class="btn btn-outline-primary mb-3" href="{% url 'ads:advertising_landing' %}">مشاهده همه تعرفه‌ها و سفارش تبلیغات</a>
+    {% if advertising_orders %}<ul class="list-group">{% for order in advertising_orders %}<li class="list-group-item"><strong>{{ order.package_label }}</strong> · {{ order.quoted_price }} <span class="badge bg-secondary">{{ order.get_status_display }}</span></li>{% endfor %}</ul>{% else %}<p class="text-muted mb-0">هنوز درخواست بسته تبلیغاتی ثبت نکرده‌اید.</p>{% endif %}
+  </div></section>
   {% if ads %}
   <div class="row">
     {% for ad in ads %}

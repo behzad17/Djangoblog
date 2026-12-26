@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from .addresses import ADDRESS_HELP, POSTAL_HELP, is_swedish_address, is_visiting_address
 from .config.subcategories import SUBCATEGORIES
+from .advertising import TYPE_CHOICES
 
 
 class AdCategory(models.Model):
@@ -429,3 +430,56 @@ class AdsViewCount(models.Model):
     
     def __str__(self):
         return f"{self.ad.title}: {self.total_views} views"
+
+
+
+class AdvertisingPackage(models.Model):
+    """Editable published tariff in SEK including VAT; never triggers payment."""
+    kind = models.CharField(max_length=16, choices=TYPE_CHOICES, verbose_name='نوع تبلیغ')
+    period = models.CharField(max_length=80, verbose_name='مدت یا شیوه قیمت‌گذاری')
+    price = models.PositiveIntegerField(verbose_name='تعرفه با مالیات (کرون)')
+    max_price = models.PositiveIntegerField(null=True, blank=True, verbose_name='حداکثر تعرفه (در صورت بازه قیمت)')
+    sort_order = models.PositiveIntegerField(default=0, verbose_name='ترتیب نمایش')
+    active = models.BooleanField(default=True, verbose_name='قابل سفارش و نمایش')
+
+    class Meta:
+        ordering = ('sort_order', 'pk')
+        verbose_name = 'تعرفه تبلیغات'
+        verbose_name_plural = 'تعرفه‌های تبلیغات'
+        constraints = [models.CheckConstraint(check=models.Q(max_price__isnull=True) | models.Q(max_price__gte=models.F('price')), name='advertising_price_range_valid')]
+
+    def clean(self):
+        super().clean()
+        if self.max_price is not None and self.max_price < self.price:
+            raise ValidationError({'max_price': 'حداکثر تعرفه نباید کمتر از تعرفه پایه باشد.'})
+
+    @property
+    def price_label(self):
+        if self.max_price is not None and self.max_price != self.price:
+            return f'{self.price:,} تا {self.max_price:,} کرون'
+        return f'{self.price:,} کرون' if self.price else 'رایگان'
+
+    def __str__(self):
+        return f'{self.get_kind_display()} - {self.period} - {self.price_label}'
+
+
+class AdvertisingOrder(models.Model):
+    """A manual reservation enquiry, not a payment or confirmed allocation."""
+    STATUS_CHOICES = [('pending', 'در انتظار بررسی'), ('confirmed', 'تأیید شده'), ('closed', 'بسته شده')]
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='advertising_orders', verbose_name='کاربر')
+    package = models.ForeignKey(AdvertisingPackage, on_delete=models.PROTECT, verbose_name='بسته تبلیغاتی')
+    ad = models.ForeignKey(Ad, null=True, blank=True, on_delete=models.SET_NULL, verbose_name='آگهی مربوطه')
+    package_label = models.CharField(max_length=200, verbose_name='بسته هنگام ثبت')
+    quoted_price = models.CharField(max_length=80, verbose_name='تعرفه هنگام ثبت')
+    contact_email = models.EmailField(verbose_name='ایمیل تماس')
+    details = models.TextField(max_length=2000, blank=True, verbose_name='توضیحات')
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default='pending', verbose_name='وضعیت درخواست')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='زمان ثبت')
+
+    class Meta:
+        ordering = ('-created_at',)
+        verbose_name = 'درخواست تبلیغات'
+        verbose_name_plural = 'درخواست‌های تبلیغات'
+
+    def __str__(self):
+        return f'{self.package_label} — #{self.pk}'

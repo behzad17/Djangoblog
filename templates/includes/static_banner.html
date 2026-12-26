@@ -1,21 +1,22 @@
 {% load category_extras %}
+{% static_banner_url slot_id as banner_destination %}
 <div class="ad-placeholder{% if extra_class %} {{ extra_class }}{% endif %}{% if visibility_class %} {{ visibility_class }}{% endif %}">
-  <a
-    href="{% static_banner_url slot_id %}"
+  {% if banner_destination %}<a
+    href="{{ banner_destination }}"
     target="_blank"
     rel="noopener noreferrer"
     class="ad-link"
-  >
+  >{% else %}<span class="ad-link">{% endif %}
     <img
       src="{% static_banner_src slot_id image_stem %}"
-      alt="تبلیغات"
+      alt="{% static_banner_label slot_id %}"
       class="ad-image"
       loading="{{ loading|default:'eager' }}"
       onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
     />
     <div class="ad-content" style="display: none">
-      <i class="fas fa-ad"></i>
-      <p class="ad-text">Your Ads Here!</p>
+      <i class="fas fa-ad" aria-hidden="true"></i>
+      <p class="ad-text">تبلیغات در پیوند</p>
     </div>
-  </a>
+  {% if banner_destination %}</a>{% else %}</span>{% endif %}
 </div>

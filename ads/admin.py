@@ -6,7 +6,7 @@ from notifications.dispatchers import notify_ad_rejected
 
 from .addresses import ADDRESS_HELP, NOTE_HELP, POSTAL_HELP, populate_address_initial
 from .forms import ad_subcategory_field
-from .models import AdCategory, Ad, AdComment, AdGalleryImage, AdsViewCount
+from .models import AdCategory, Ad, AdComment, AdGalleryImage, AdsViewCount, AdvertisingPackage, AdvertisingOrder
 
 
 class AdGalleryImageInline(admin.TabularInline):
@@ -366,3 +366,23 @@ class AdsViewCountAdmin(admin.ModelAdmin):
             'description': 'Aggregated view counts. Updated automatically when views are tracked.'
         }),
     )
+
+
+
+@admin.register(AdvertisingPackage)
+class AdvertisingPackageAdmin(admin.ModelAdmin):
+    list_display = ('kind', 'period', 'price', 'max_price', 'active', 'sort_order')
+    list_editable = ('price', 'max_price', 'active', 'sort_order')
+    list_filter = ('kind', 'active')
+    ordering = ('sort_order', 'pk')
+
+
+@admin.register(AdvertisingOrder)
+class AdvertisingOrderAdmin(admin.ModelAdmin):
+    list_display = ('id', 'package_label', 'quoted_price', 'user', 'contact_email', 'status', 'created_at')
+    list_filter = ('status', 'package__kind')
+    search_fields = ('contact_email', 'user__username', 'package_label')
+    readonly_fields = ('user', 'package', 'ad', 'package_label', 'quoted_price', 'contact_email', 'details', 'created_at')
+
+    def has_add_permission(self, request):
+        return False
