@@ -16,31 +16,27 @@ class HomepageUsefulLinksTests(TestCase):
             for index in range(18)
         ]
 
-    def test_all_active_categories_follow_directory_order(self):
-        response = self.client.get(reverse("home"))
+    def test_all_active_categories_remain_available_in_directory(self):
+        response = self.client.get(reverse("related_links:links_list"))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
-            [category.pk for category in response.context["homepage_useful_link_categories"]],
-            [category.pk for category in reversed(self.categories)],
+            {category.pk for category in response.context["categories"]},
+            {category.pk for category in self.categories},
         )
         for category in self.categories:
-            self.assertContains(response, f'href="/related-links/?category={category.slug}"', count=2)
+            self.assertContains(response, f'?category={category.slug}')
 
-    def test_mobile_and_desktop_placements(self):
+    def test_homepage_links_to_directory_without_loading_removed_grid(self):
         response = self.client.get(reverse("home"))
-        html = response.content.decode()
-        self.assertContains(response, 'class="homepage-useful-links__card"', count=36)
-        desktop = html.index('id="homepage-useful-links-desktop-heading"')
-        latest = html.index('id="category-latest-posts-heading"')
-        self.assertLess(latest, desktop)
-        self.assertLess(desktop, html.index('ad-placeholder-category-section', desktop))
-        mobile = html.index('id="homepage-useful-links-mobile-heading"')
-        self.assertLess(mobile, html.index('class="mobile-homepage-banners"', mobile))
-        self.assertLess(mobile, html.index('class="popular-posts-sidebar"', mobile))
+        self.assertContains(response, reverse("related_links:links_list"))
+        self.assertNotContains(response, 'class="homepage-useful-links__card"')
+        self.assertNotIn('homepage_useful_link_categories', response.context)
+        self.assertContains(response, 'id="category-latest-posts-heading"')
+        self.assertContains(response, 'class="mobile-homepage-banners')
 
     def test_inactive_categories_do_not_appear(self):
         self.categories[0].is_active = False
         self.categories[0].save()
-        response = self.client.get(reverse("home"))
-        self.assertNotContains(response, f'href="/related-links/?category={self.categories[0].slug}"')
-        self.assertEqual(len(response.context["homepage_useful_link_categories"]), 17)
+        response = self.client.get(reverse("related_links:links_list"))
+        self.assertNotContains(response, f'?category={self.categories[0].slug}')
+        self.assertEqual(len(response.context["categories"]), 17)
