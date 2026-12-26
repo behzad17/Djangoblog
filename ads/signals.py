@@ -39,9 +39,9 @@ def notify_admin_new_ad(sender, instance, created, **kwargs):
         return
     
     # Check if notifications are enabled
-    admin_email = getattr(settings, 'ADMIN_EMAIL', None)
+    admin_email = getattr(settings, 'ADVERTISING_EMAIL', None)
     if not admin_email:
-        logger.warning("ADMIN_EMAIL not set, skipping ad notification")
+        logger.warning("ADVERTISING_EMAIL not set, skipping ad notification")
         return
     
     admin_notification_enabled = getattr(settings, 'ADMIN_NOTIFICATION_ENABLED', True)
@@ -90,9 +90,9 @@ Review at: {admin_ad_url}
 
 def notify_admin_pro_request(ad):
     """Send email to admin when a user requests Pro upgrade for an ad."""
-    admin_email = getattr(settings, 'ADMIN_EMAIL', None)
+    admin_email = getattr(settings, 'ADVERTISING_EMAIL', None)
     if not admin_email:
-        logger.warning("ADMIN_EMAIL not set, skipping Pro request notification")
+        logger.warning("ADVERTISING_EMAIL not set, skipping Pro request notification")
         return
 
     admin_notification_enabled = getattr(settings, 'ADMIN_NOTIFICATION_ENABLED', True)
@@ -156,11 +156,11 @@ Review at: {admin_ad_url}
 
 
 def notify_admin_advertising_order(order_id):
-    """Use the existing admin mail configuration; order remains saved if mail fails."""
+    """Send to the dedicated advertising inbox; order remains saved if mail fails."""
     from django.urls import reverse
     from notifications.email import build_site_url
 
-    admin_email = getattr(settings, 'ADMIN_EMAIL', None)
+    admin_email = getattr(settings, 'ADVERTISING_EMAIL', None)
     if not admin_email or not getattr(settings, 'ADMIN_NOTIFICATION_ENABLED', True):
         return
     try:
