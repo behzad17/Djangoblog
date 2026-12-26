@@ -6,7 +6,7 @@ Matching logic in ``ads.selectors.related`` reads from this module only.
 """
 
 COMMUNITY_TO_AD_CATEGORY_SLUGS: dict[str, list[str]] = {
-    'immigration-residency': ['legal-financial', 'social-zendegi'],
+    'immigration-residency': ['legal-financial', 'social-zendegi', 'iran-services'],
     'work-education': ['work-services', 'mozsh-zbn-o-dr'],
     'daily-life': ['social-zendegi', 'food-restaurant', 'leisure', 'arts-culture', 'shops-shopping', 'transport-moving'],
     'law-legal': ['legal-financial'],

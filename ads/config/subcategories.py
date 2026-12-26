@@ -1,6 +1,18 @@
 """Directory subcategories keyed by the stable slug of their main category."""
 
 SUBCATEGORIES = {
+    "iran-services": {
+        "iran-consular": "امور کنسولی و هویتی",
+        "iran-legal": "امور حقوقی و وکالت",
+        "iran-translation": "ترجمه و تأیید مدارک",
+        "iran-property": "مسکن و املاک",
+        "iran-travel": "سفر و گردشگری",
+        "iran-parcel": "ارسال بار و بسته",
+        "iran-finance": "خدمات مالی و ارزی مجاز",
+        "iran-pension": "بیمه و بازنشستگی",
+        "iran-family": "خدمات خانواده و سالمندان",
+        "iran-culture": "خدمات فرهنگی و آموزشی",
+    },
     "work-services": {
         "cleaning": "نظافت", "building": "ساختمان و بازسازی",
         "garden": "باغبانی", "plumbing-electrical": "برق و لوله‌کشی",

@@ -14,6 +14,7 @@ def create_slug_from_persian(text):
     """
     # Persian to English transliteration map
     transliteration_map = {
+        'امور و خدمات ایران': 'iran-services',
         'خدمات مالی': 'economi',
         'خدمات اداری و اجتماعی': 'social-zendegi',
         'خدمات شغلی و حرفه‌ای': 'work-services',
